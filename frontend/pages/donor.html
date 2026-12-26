@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#fff5f5">
+    <title>Donor Dashboard | Blood Connect</title>
+    <link rel="stylesheet" href="../css/dashboard.css">
+
+    <style>
+        :root {
+            --red: #d92332;
+            --red-dark: #ad1725;
+            --pink: #fff0f1;
+            --text: #242424;
+            --muted: #68707b;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at 5% 38%, #ffe5e7 0, transparent 24%),
+                radial-gradient(circle at 96% 36%, #ffe5e7 0, transparent 23%),
+                linear-gradient(145deg, #fffafa, #fff0f1);
+            min-height: 100vh;
+        }
+
+        a:focus-visible, button:focus-visible {
+            outline: 3px solid #f28b94;
+            outline-offset: 3px;
+        }
+
+        /* HEADER */
+
+        .site-header {
+            background: rgba(255,255,255,0.93);
+            border-bottom: 1px solid #f7dfe1;
+            padding: 20px 5%;
+        }
+
+        .header-inner {
+            max-width: 1200px;
+            margin: auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .brand-icon {
+            width: 52px;
+            height: 58px;
+            display: grid;
+            place-items: center;
+            color: white;
+            font-size: 27px;
+            background: linear-gradient(145deg,#f43d4c,#bd1726);
+            clip-path: polygon(50% 0,88% 48%,88% 65%,78% 83%,50% 100%,22% 83%,12% 65%,12% 48%);
+        }
+
+        .brand-name {
+            margin: 0;
+            font-size: 27px;
+            line-height: 1.2;
+            font-weight: 800;
+            letter-spacing: -0.8px;
+        }
+
+        .brand-name span { color: var(--red); }
+
+        .brand-tagline {
+            margin: 5px 0 0;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+        }
+
+        .user-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #f8dfe1;
+            color: var(--red-dark);
+            display: grid;
+            place-items: center;
+            font-size: 21px;
+            font-weight: 700;
+        }
+
+        .user-name { margin: 0; font-weight: 750; }
+
+        .user-role {
+            margin: 3px 0 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        /* MAIN LAYOUT */
+
+        .portal {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 24px 90px;
+        }
+
+        /* NAVIGATION */
+
+        .portal-nav {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 14px;
+            margin: 0 0 36px;
+            background: rgba(255,255,255,0.94);
+            border: 1px solid #f5e1e3;
+            border-radius: 18px;
+            box-shadow: 0 8px 25px rgba(100,25,35,0.07);
+        }
+
+        .portal-nav a,
+        .portal-nav button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 13px 17px;
+            border: 0;
+            border-radius: 10px;
+            background: #fff2f3;
+            color: var(--red-dark);
+            text-decoration: none;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .portal-nav a:hover,
+        .portal-nav button:hover {
+            background: #ffe1e4;
+            transform: translateY(-2px);
+        }
+
+        .portal-nav a.active {
+            color: white;
+            background: linear-gradient(135deg,#f13b49,#c51c2b);
+            box-shadow: 0 5px 12px rgba(217,35,50,0.18);
+        }
+
+        /* CONFIDENTIAL TTI RECALL BANNER */
+
+        .tti-recall-banner {
+            display: none;
+            margin-bottom: 24px;
+            padding: 20px 24px;
+            border-radius: 16px;
+            background: #fef2f2;
+            border: 2px solid #dc2626;
+            color: #7f1d1d;
+            box-shadow: 0 8px 24px rgba(185, 28, 28, 0.12);
+            line-height: 1.65;
+        }
+
+        .tti-recall-banner h3 {
+            margin: 0 0 8px;
+            font-size: 18px;
+            color: #991b1b;
+        }
+
+        /* HERO */
+
+        .hero {
+            position: relative;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            align-items: center;
+            gap: 25px;
+            min-height: 335px;
+            padding: 42px;
+            background: rgba(255,255,255,0.96);
+            border: 1px solid #f6e4e5;
+            border-radius: 23px;
+            box-shadow: 0 14px 38px rgba(100,25,35,0.08);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .eyebrow {
+            margin: 0 0 13px;
+            color: var(--red);
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .hero h1 {
+            max-width: 650px;
+            margin: 0;
+            font-size: clamp(32px,4vw,46px);
+            line-height: 1.15;
+            letter-spacing: -1.5px;
+        }
+
+        .hero h1 span { color: var(--red); }
+
+        .hero-description {
+            max-width: 570px;
+            margin: 18px 0 24px;
+            color: var(--muted);
+            font-size: 17px;
+            line-height: 1.8;
+        }
+
+        .tip-card {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            max-width: 570px;
+            padding: 15px 17px;
+            background: linear-gradient(120deg,#fff0f1,#fff7f7);
+            border: 1px solid #ffe1e4;
+            border-radius: 13px;
+        }
+
+        .tip-icon {
+            flex-shrink: 0;
+            font-size: 25px;
+        }
+
+        .tip-card p {
+            margin: 0;
+            color: #555;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .tip-card strong { color: var(--text); }
+
+        .hero-art {
+            position: relative;
+            min-height: 250px;
+            display: grid;
+            place-items: center;
+        }
+
+        .art-circle {
+            position: absolute;
+            width: 245px;
+            height: 245px;
+            border-radius: 50%;
+            background: radial-gradient(circle,#fff0f1,#ffe1e4);
+        }
+
+        .big-drop {
+            position: relative;
+            z-index: 1;
+            width: 150px;
+            height: 180px;
+            filter: drop-shadow(0 12px 12px rgba(173,23,37,0.18));
+        }
+
+        .floating-heart {
+            position: absolute;
+            z-index: 2;
+            color: #f4a0a7;
+            font-size: 37px;
+        }
+
+        .heart-one { top: 20px; right: 22px; }
+
+        .heart-two {
+            left: 24px;
+            bottom: 38px;
+            font-size: 26px;
+        }
+
+        .plus {
+            position: absolute;
+            color: #ed6874;
+            font-size: 35px;
+            font-weight: 800;
+        }
+
+        .plus-one { top: 45px; left: 30px; }
+        .plus-two { right: 15px; bottom: 35px; }
+
+        /* STATISTICS */
+
+        .stats-section {
+            margin-top: 38px;
+            width: 100%;
+        }
+
+        .stats-heading { margin-bottom: 20px; }
+
+        .stats-heading h2 {
+            color: #242424;
+            font-size: 23px;
+            font-weight: 750;
+            margin: 0;
+        }
+
+        .stats-heading p {
+            color: #68707b;
+            font-size: 14px;
+            margin: 7px 0 0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4,minmax(0,1fr));
+            gap: 18px;
+            align-items: stretch;
+        }
+
+        .stats-grid .stat-card {
+            background: #fff;
+            border: 1px solid #f2dfe2;
+            border-radius: 16px;
+            padding: 22px;
+            min-height: 155px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            box-shadow: 0 5px 18px rgba(120,30,40,0.045);
+            transition: transform 0.2s ease,box-shadow 0.2s ease;
+        }
+
+        .stats-grid .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(120,30,40,0.09);
+        }
+
+        .stats-grid .stat-card .stat-label {
+            color: #68707b;
+            font-size: 13px;
+            font-weight: 650;
+            line-height: 1.4;
+            margin: 0 0 12px;
+        }
+
+        .stats-grid .stat-card .stat-value {
+            color: #d92332;
+            font-size: 34px;
+            font-weight: 800;
+            line-height: 1.2;
+            margin: 0;
+            overflow-wrap: normal;
+        }
+
+        .stats-grid .stat-card .stat-note {
+            color: #89909a;
+            font-size: 12px;
+            line-height: 1.5;
+            margin: 10px 0 0;
+        }
+
+        .stats-grid .stat-card .availability-value {
+            display: inline-block;
+            width: fit-content;
+            padding: 7px 13px;
+            border-radius: 30px;
+            background: #e7f7ed;
+            color: #18743a;
+            font-size: 14px;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .stats-grid .stat-card .availability-value.unavailable {
+            background: #fff0e5;
+            color: #a34b12;
+        }
+
+        .stats-error {
+            display: none;
+            margin: 14px 0 0;
+            padding: 12px 15px;
+            border: 1px solid #f4c6ca;
+            border-radius: 10px;
+            background: #fff5f5;
+            color: #ad1725;
+            font-size: 13px;
+        }
+
+        /* MANDATORY COOLDOWN LOCKOUT BANNER */
+
+        .cooldown-banner {
+            display: none;
+            margin-top: 18px;
+            padding: 16px 20px;
+            border-radius: 14px;
+            background: #fff0e5;
+            border: 1.5px solid #fdba74;
+            color: #9a3412;
+            font-size: 14.5px;
+            line-height: 1.6;
+        }
+
+        /* VOLUNTARY DONATION CAMPS SECTION */
+
+        .camps-section {
+            margin-top: 38px;
+            background: #fff;
+            border: 1px solid #f2dfe2;
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 8px 25px rgba(100,25,35,0.06);
+        }
+
+        .camps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 16px;
+            margin-top: 18px;
+        }
+
+        .camp-card {
+            background: #fffafa;
+            border: 1px solid #f4e1e3;
+            border-radius: 14px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .camp-card h3 {
+            margin: 0 0 8px;
+            font-size: 17px;
+            color: var(--red-dark);
+        }
+
+        .camp-card p {
+            margin: 4px 0;
+            font-size: 13.5px;
+            color: #374151;
+            line-height: 1.5;
+        }
+
+        .rsvp-btn {
+            margin-top: 14px;
+            padding: 10px 14px;
+            border: none;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #f13b49, #c51c2b);
+            color: #fff;
+            font-weight: 700;
+            font-size: 13.5px;
+            cursor: pointer;
+        }
+
+        .rsvp-btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        /* AI FEATURE #3: ELIGIBILITY & PRE/POST DONATION CARE SECTION */
+
+        .ai-care-section {
+            margin-top: 38px;
+            background: #fff;
+            border: 1px solid #f2dfe2;
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 8px 25px rgba(100,25,35,0.06);
+        }
+
+        .ai-care-header h2 {
+            margin: 0;
+            font-size: 23px;
+            color: #242424;
+        }
+
+        .ai-care-header p {
+            margin: 7px 0 0;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .ai-form-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 20px;
+        }
+
+        .ai-field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: #374151;
+        }
+
+        .ai-field input,
+        .ai-field select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #e5d0d3;
+            border-radius: 10px;
+            font-size: 14px;
+            background: #fffafa;
+        }
+
+        .ai-checks-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin-top: 16px;
+            padding: 13px 16px;
+            background: #fff7f8;
+            border: 1px solid #f7dfe1;
+            border-radius: 12px;
+            font-size: 13.5px;
+        }
+
+        .ai-checks-row label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .ai-checks-row input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--red);
+        }
+
+        .ai-check-btn {
+            margin-top: 18px;
+            padding: 13px 22px;
+            border: none;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #f13b49, #c51c2b);
+            color: white;
+            font-size: 14px;
+            font-weight: 750;
+            cursor: pointer;
+            box-shadow: 0 5px 14px rgba(217,35,50,0.22);
+        }
+
+        .ai-check-btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .ai-result-panel {
+            display: none;
+            margin-top: 22px;
+            padding-top: 20px;
+            border-top: 1px solid #f4e1e3;
+        }
+
+        .ai-status-banner {
+            padding: 15px 18px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+            line-height: 1.6;
+            font-size: 14.5px;
+        }
+
+        .ai-status-banner.eligible {
+            background: #e7f7ed;
+            border: 1px solid #b7e4c7;
+            color: #14532d;
+        }
+
+        .ai-status-banner.deferred {
+            background: #fff0e5;
+            border: 1px solid #fed7aa;
+            color: #9a3412;
+        }
+
+        .ai-deferral-list {
+            margin: 8px 0 0;
+            padding-left: 20px;
+            font-weight: 600;
+        }
+
+        .precautions-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .precaution-card {
+            padding: 18px 20px;
+            border-radius: 14px;
+            background: #fffafa;
+            border: 1px solid #f4e1e3;
+        }
+
+        .precaution-card h3 {
+            margin: 0 0 10px;
+            font-size: 16px;
+            color: var(--red-dark);
+        }
+
+        .precaution-card ul {
+            margin: 0;
+            padding-left: 19px;
+            color: #374151;
+            font-size: 13.5px;
+            line-height: 1.65;
+        }
+
+        .precaution-card li {
+            margin-bottom: 6px;
+        }
+
+        /* QUICK ACTIONS */
+
+        .quick-heading { margin: 35px 0 18px; }
+
+        .quick-heading h2 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .quick-heading p {
+            margin: 7px 0 0;
+            color: var(--muted);
+        }
+
+        .quick-grid {
+            display: grid;
+            grid-template-columns: repeat(3,minmax(0,1fr));
+            gap: 18px;
+        }
+
+        .quick-card {
+            padding: 24px;
+            background: white;
+            border: 1px solid #f4e1e3;
+            border-radius: 17px;
+            box-shadow: 0 8px 22px rgba(100,25,35,0.05);
+            transition: transform 0.2s ease,box-shadow 0.2s ease;
+        }
+
+        .quick-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 28px rgba(100,25,35,0.1);
+        }
+
+        .quick-icon {
+            width: 48px;
+            height: 48px;
+            display: grid;
+            place-items: center;
+            margin-bottom: 16px;
+            border-radius: 13px;
+            background: #fff0f1;
+            font-size: 24px;
+        }
+
+        .quick-card h3 {
+            margin: 0 0 8px;
+            font-size: 18px;
+        }
+
+        .quick-card p {
+            min-height: 48px;
+            margin: 0 0 18px;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .quick-link {
+            color: var(--red-dark);
+            text-decoration: none;
+            font-weight: 750;
+            font-size: 14px;
+        }
+
+        .quick-link:hover { text-decoration: underline; }
+
+        /* BOTTOM DECORATION */
+
+        .bottom-wave {
+            position: fixed;
+            z-index: -1;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 105px;
+            background: linear-gradient(165deg,#ffd9dc 0%,#f5a0a8 45%,#d92332 100%);
+            clip-path: polygon(
+                0 38%,12% 64%,25% 84%,40% 96%,
+                56% 72%,72% 57%,88% 35%,100% 20%,
+                100% 100%,0 100%
+            );
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 900px) {
+            .hero {
+                grid-template-columns: 1fr 0.7fr;
+                padding: 30px;
+            }
+
+            .stats-grid,
+            .quick-grid,
+            .ai-form-grid {
+                grid-template-columns: repeat(2,minmax(0,1fr));
+            }
+
+            .precautions-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .portal-nav a,
+            .portal-nav button {
+                flex: 1 1 auto;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .site-header { padding: 16px 5%; }
+            .brand-name { font-size: 23px; }
+            .user-area { width: 100%; }
+
+            .portal { padding: 18px 15px 80px; }
+
+            .portal-nav {
+                gap: 8px;
+                margin-bottom: 22px;
+                padding: 10px;
+            }
+
+            .portal-nav a,
+            .portal-nav button {
+                flex: 1 1 42%;
+                padding: 12px 8px;
+                font-size: 13px;
+            }
+
+            .hero {
+                grid-template-columns: 1fr;
+                padding: 27px 22px;
+            }
+
+            .hero h1 { font-size: 34px; }
+            .hero-description { font-size: 15px; }
+            .hero-art { min-height: 205px; }
+
+            .art-circle {
+                width: 190px;
+                height: 190px;
+            }
+
+            .big-drop {
+                width: 120px;
+                height: 145px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .stats-grid .stat-card { padding: 17px; }
+            .stats-grid .stat-card .stat-value { font-size: 27px; }
+
+            .quick-grid,
+            .ai-form-grid { grid-template-columns: 1fr; }
+            .quick-card p { min-height: auto; }
+            .bottom-wave { height: 65px; }
+        }
+
+        @media (max-width: 500px) {
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="site-header">
+    <div class="header-inner">
+
+        <div class="brand">
+            <div class="brand-icon" aria-hidden="true">♥</div>
+            <div>
+                <p class="brand-name">Blood <span>Connect</span></p>
+                <p class="brand-tagline">GIVE BLOOD &nbsp; SAVE LIVES</p>
+            </div>
+        </div>
+
+        <div class="user-area">
+            <div class="avatar" id="userAvatar" aria-hidden="true">D</div>
+            <div>
+                <p class="user-name" id="welcomeMessage">Welcome, Donor</p>
+                <p class="user-role">Donor account</p>
+            </div>
+        </div>
+
+    </div>
+</header>
+
+<main class="portal">
+
+    <!-- NAVIGATION -->
+
+    <nav class="portal-nav" aria-label="Donor navigation">
+        <a class="active" href="donor-profile.html">♙ My Donor Profile</a>
+        <a href="find-donors.html">⌕ Find Donors</a>
+        <a href="donor-requests.html">▤ My Blood Requests</a>
+        <a href="donation-history.html">🕒 Donation History</a>
+        <a href="notifications.html">♧ Notifications</a>
+        <a href="edit-account.html">⚙ Edit Account</a>
+        <button type="button" id="logoutButton">↪ Log Out</button>
+    </nav>
+
+    <!-- CONFIDENTIAL NBTC TTI HEALTH RECALL & SAFETY LOCK BANNER -->
+
+    <section class="tti-recall-banner" id="ttiRecallBanner" role="alert">
+        <h3 id="ttiRecallTitle">🔒 Confidential NBTC Medical Follow-Up Notice</h3>
+        <p id="ttiRecallMessage" style="margin: 0;"></p>
+    </section>
+
+    <!-- HERO -->
+
+    <section class="hero">
+
+        <div class="hero-content">
+            <p class="eyebrow">Donor Dashboard</p>
+
+            <h1>Your Donor <span>Dashboard</span></h1>
+
+            <p class="hero-description">
+                Every donation brings hope. Manage your donor profile,
+                review blood requests, RSVP to partnered blood camps, and keep your contact details up to date.
+            </p>
+
+            <div class="tip-card">
+                <span class="tip-icon" aria-hidden="true">♡</span>
+                <p>
+                    To update your email address or phone number,
+                    select <strong>Edit Account</strong> in the navigation above.
+                </p>
+            </div>
+        </div>
+
+        <div class="hero-art" aria-label="Illustration of a blood drop with a heart">
+
+            <div class="art-circle"></div>
+            <span class="floating-heart heart-one" aria-hidden="true">♥</span>
+            <span class="floating-heart heart-two" aria-hidden="true">♥</span>
+            <span class="plus plus-one" aria-hidden="true">+</span>
+            <span class="plus plus-two" aria-hidden="true">+</span>
+
+            <svg class="big-drop" viewBox="0 0 150 180"
+                 xmlns="http://www.w3.org/2000/svg" role="img"
+                 aria-label="Red blood drop with a white heart">
+
+                <defs>
+                    <linearGradient id="dropGradient" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#ff6570"/>
+                        <stop offset="55%" stop-color="#ed2637"/>
+                        <stop offset="100%" stop-color="#ad1022"/>
+                    </linearGradient>
+                </defs>
+
+                <path d="M75 5 C63 30 18 82 18 112
+                         C18 147 43 171 75 171
+                         C107 171 132 147 132 112
+                         C132 82 87 30 75 5Z"
+                      fill="url(#dropGradient)"
+                      stroke="#ffffff" stroke-width="5"/>
+
+                <path d="M60 32 C43 58 34 81 33 99"
+                      fill="none" stroke="#ffffff" stroke-width="7"
+                      stroke-linecap="round" opacity="0.55"/>
+
+                <path d="M75 125
+                         C68 117 51 108 51 95
+                         C51 80 69 76 75 89
+                         C81 76 99 80 99 95
+                         C99 108 82 117 75 125Z"
+                      fill="#ffffff"/>
+            </svg>
+        </div>
+
+    </section>
+
+    <!-- DONOR STATISTICS -->
+
+    <section class="stats-section" aria-labelledby="statsTitle">
+
+        <div class="stats-heading">
+            <h2 id="statsTitle">Your Donor Statistics</h2>
+            <p>A live summary of blood requests assigned to your account.</p>
+        </div>
+
+        <div class="stats-grid">
+
+            <article class="stat-card">
+                <p class="stat-label">Total Requests</p>
+                <p class="stat-value" id="totalRequests">—</p>
+                <p class="stat-note">Requests assigned to you</p>
+            </article>
+
+            <article class="stat-card">
+                <p class="stat-label">Pending Requests</p>
+                <p class="stat-value" id="pendingRequests">—</p>
+                <p class="stat-note">Waiting for your response</p>
+            </article>
+
+            <article class="stat-card">
+                <p class="stat-label">Accepted Requests</p>
+                <p class="stat-value" id="acceptedRequests">—</p>
+                <p class="stat-note">Requests you accepted</p>
+            </article>
+
+            <article class="stat-card">
+                <p class="stat-label">Your Availability</p>
+                <p class="stat-value">
+                    <span class="availability-value" id="donorAvailability">
+                        Loading...
+                    </span>
+                </p>
+                <p class="stat-note">Current donor profile status</p>
+            </article>
+
+        </div>
+
+        <p class="stats-error" id="statsError" role="alert"></p>
+
+        <!-- MANDATORY POST-DONATION COOLDOWN LOCKOUT BANNER -->
+        <div class="cooldown-banner" id="cooldownLockBanner" role="status">
+            <strong>🛡️ Mandatory Post-Donation Recovery Lockout Active</strong>
+            <p id="cooldownLockText" style="margin:6px 0 0;"></p>
+        </div>
+
+    </section>
+
+    <!-- UPCOMING PARTNERED BLOOD DONATION CAMPS (NGO + LICENSED BLOOD BANK) -->
+
+    <section class="camps-section" aria-labelledby="campsTitle">
+        <div class="ai-care-header">
+            <h2 id="campsTitle">🏕️ Upcoming Partnered Voluntary Blood Donation Camps</h2>
+            <p>Every camp listed below is organized by an Admin-verified NGO with medical collection &amp; 5-TTI screening by a licensed Blood Bank.</p>
+        </div>
+
+        <div class="camps-grid" id="activeCampsGrid">
+            <p style="color: var(--muted); font-size: 14px;">Loading upcoming blood donation camps...</p>
+        </div>
+    </section>
+
+    <!-- AI FEATURE #3: NBTC ELIGIBILITY & PRE/POST-DONATION CARE ASSISTANT -->
+
+    <section class="ai-care-section" aria-labelledby="aiCareTitle">
+        <div class="ai-care-header">
+            <h2 id="aiCareTitle">🩺 AI Donation Eligibility & Pre/Post-Donation Care Guide</h2>
+            <p>Check India NBTC donor rules and get personalized before-donation and after-donation precautions.</p>
+        </div>
+
+        <div class="ai-form-grid">
+            <div class="ai-field">
+                <label for="aiAge">Age (Years)</label>
+                <input type="number" id="aiAge" value="21" min="16" max="80">
+            </div>
+            <div class="ai-field">
+                <label for="aiWeight">Weight (kg)</label>
+                <input type="number" id="aiWeight" value="60" min="30" max="200">
+            </div>
+            <div class="ai-field">
+                <label for="aiGender">Gender</label>
+                <select id="aiGender">
+                    <option value="Male">Male (90-day interval)</option>
+                    <option value="Female">Female (120-day interval)</option>
+                </select>
+            </div>
+            <div class="ai-field">
+                <label for="aiDaysSince">Days Since Last Donation</label>
+                <input type="number" id="aiDaysSince" value="120" min="0" max="3650">
+            </div>
+        </div>
+
+        <div class="ai-checks-row">
+            <label>
+                <input type="checkbox" id="aiIllness">
+                Fever, cold, or antibiotics in last 14 days
+            </label>
+            <label>
+                <input type="checkbox" id="aiAlcohol">
+                Alcohol consumed in last 24–48 hours
+            </label>
+            <label>
+                <input type="checkbox" id="aiTattoo">
+                Tattoo, piercing, or surgery in last 6 months
+            </label>
+        </div>
+
+        <button type="button" class="ai-check-btn" id="runAiCareBtn">
+            ✨ Check NBTC Eligibility & View Precautions
+        </button>
+
+        <div class="ai-result-panel" id="aiResultPanel">
+            <div class="ai-status-banner" id="aiStatusBanner">
+                <strong id="aiEligibilityHeadline"></strong>
+                <p id="aiClinicalSummary" style="margin: 6px 0 0;"></p>
+                <ul class="ai-deferral-list" id="aiDeferralList" style="display:none;"></ul>
+            </div>
+
+            <div class="precautions-grid">
+                <div class="precaution-card">
+                    <h3>📋 Rules & Measures Before Donation</h3>
+                    <ul id="preDonationList"></ul>
+                </div>
+                <div class="precaution-card">
+                    <h3>💚 Precautions After Donation</h3>
+                    <ul id="postDonationList"></ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- QUICK ACTIONS -->
+
+    <section class="quick-section">
+
+        <div class="quick-heading">
+            <h2>Your Quick Actions</h2>
+            <p>Everything you need to manage your donor account.</p>
+        </div>
+
+        <div class="quick-grid">
+
+            <article class="quick-card">
+                <div class="quick-icon" aria-hidden="true">🩸</div>
+                <h3>Donor Profile</h3>
+                <p>Review your blood group, availability, and donor information.</p>
+                <a class="quick-link" href="donor-profile.html">Manage profile →</a>
+            </article>
+
+            <article class="quick-card">
+                <div class="quick-icon" aria-hidden="true">🔎</div>
+                <h3>Find Donors</h3>
+                <p>Search for donors by blood group and location.</p>
+                <a class="quick-link" href="find-donors.html">Find donors →</a>
+            </article>
+
+            <article class="quick-card">
+                <div class="quick-icon" aria-hidden="true">📋</div>
+                <h3>Blood Requests</h3>
+                <p>Review requests assigned to you and respond to them.</p>
+                <a class="quick-link" href="donor-requests.html">View requests →</a>
+            </article>
+
+            <article class="quick-card">
+                <div class="quick-icon" aria-hidden="true">🕒</div>
+                <h3>Donation History</h3>
+                <p>View your past accepted and completed blood donations.</p>
+                <a class="quick-link" href="donation-history.html">View history →</a>
+            </article>
+
+            <article class="quick-card">
+                <div class="quick-icon" aria-hidden="true">🔔</div>
+                <h3>Notifications</h3>
+                <p>Check updates about blood requests and donor activity.</p>
+                <a class="quick-link" href="notifications.html">View notifications →</a>
+            </article>
+
+            <article class="quick-card">
+                <div class="quick-icon" aria-hidden="true">👤</div>
+                <h3>Edit Account</h3>
+                <p>Keep your email address and phone number current.</p>
+                <a class="quick-link" href="edit-account.html">Update account →</a>
+            </article>
+
+        </div>
+    </section>
+
+</main>
+
+<div class="bottom-wave" aria-hidden="true"></div>
+
+<!-- JAVASCRIPT -->
+
+<script>
+    const storedUser = localStorage.getItem('user');
+    const storedToken = localStorage.getItem('token');
+    let isDonorSafetyLocked = false;
+
+    function escapeHTML(value) {
+        return String(value ?? '').replace(/[&<>"']/g, char => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#039;'
+        })[char]);
+    }
+
+    // Check login and donor role.
+
+    if (!storedUser || !storedToken) {
+
+        window.location.href = 'login.html';
+
+    } else {
+
+        try {
+
+            const user = JSON.parse(storedUser);
+
+            if (user.role !== 'donor') {
+
+                window.location.href =
+                    user.role === 'admin' ? 'admin.html' :
+                    user.role === 'hospital' ? 'hospital.html' :
+                    user.role === 'blood_bank' ? 'blood-bank.html' :
+                    user.role === 'ngo' ? 'ngo.html' : 'requester.html';
+
+            } else {
+
+                const displayName = user.name || 'Donor';
+
+                document.getElementById('welcomeMessage').textContent =
+                    `Welcome, ${displayName}`;
+
+                document.getElementById('userAvatar').textContent =
+                    displayName.charAt(0).toUpperCase();
+            }
+
+        } catch (error) {
+
+            localStorage.removeItem('user');
+            localStorage.removeItem('token');
+
+            window.location.href = 'login.html';
+        }
+    }
+
+    // Check for confidential NBTC TTI health recall notifications
+
+    async function checkConfidentialTtiRecall() {
+        try {
+            const res = await fetch('/api/notifications', {
+                headers: { 'Authorization': `Bearer ${storedToken}` }
+            });
+            if (!res.ok) return;
+            const data = await res.json();
+            const list = data.notifications || data || [];
+            const recallNote = Array.isArray(list)
+                ? list.find(n => n.notification_type === 'Confidential_Health_Recall')
+                : null;
+
+            if (recallNote) {
+                isDonorSafetyLocked = true;
+                document.getElementById('ttiRecallTitle').textContent =
+                    `🔒 ${recallNote.title || 'Confidential NBTC Medical Follow-Up Notice'}`;
+                document.getElementById('ttiRecallMessage').textContent = recallNote.message;
+                document.getElementById('ttiRecallBanner').style.display = 'block';
+            }
+        } catch (err) {
+            console.warn('Notification recall check skipped:', err);
+        }
+    }
+
+    // Load active NGO + Blood Bank partnered donation camps
+
+    async function loadActiveDonationCamps() {
+        const grid = document.getElementById('activeCampsGrid');
+        try {
+            const res = await fetch('/api/ngos/camps/active', {
+                headers: { 'Authorization': `Bearer ${storedToken}` }
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                grid.innerHTML = '<p style="color: var(--muted); font-size: 14px;">No active donation camps right now.</p>';
+                return;
+            }
+
+            const camps = data.camps || [];
+            if (!camps.length) {
+                grid.innerHTML = '<p style="color: var(--muted); font-size: 14px;">No upcoming blood donation camps scheduled yet. Check back soon!</p>';
+                return;
+            }
+
+            grid.innerHTML = camps.map(camp => `
+                <article class="camp-card">
+                    <div>
+                        <h3>${escapeHTML(camp.camp_title)}</h3>
+                        <p><strong>Organizing NGO:</strong> ${escapeHTML(camp.ngo_name)}</p>
+                        <p><strong>Medical Partner:</strong> ${escapeHTML(camp.blood_bank_name)} (${escapeHTML(camp.sector_type)})</p>
+                        <p><strong>Date:</strong> ${escapeHTML(String(camp.camp_date).split('T')[0])}</p>
+                        <p><strong>Venue:</strong> ${escapeHTML(camp.venue_address)}, ${escapeHTML(camp.city)}</p>
+                        <p><strong>Target Groups:</strong> ${escapeHTML(camp.target_blood_groups || 'All Groups')}</p>
+                    </div>
+                    <button
+                        type="button"
+                        class="rsvp-btn"
+                        ${isDonorSafetyLocked ? 'disabled title="Profile locked under NBTC safety protocol"' : ''}
+                        onclick="rsvpDonationCamp(${Number(camp.camp_id)}, this)">
+                        ${isDonorSafetyLocked ? 'Profile Under NBTC Hold' : '✓ RSVP to Donate at Camp'}
+                    </button>
+                </article>
+            `).join('');
+        } catch (err) {
+            console.error('Active camps load error:', err);
+            grid.innerHTML = '<p style="color: var(--muted); font-size: 14px;">Unable to load upcoming camps.</p>';
+        }
+    }
+
+    async function rsvpDonationCamp(campId, btnElement) {
+        btnElement.disabled = true;
+        btnElement.textContent = 'Registering RSVP...';
+        try {
+            const res = await fetch(`/api/ngos/camps/${campId}/rsvp`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${storedToken}`
+                }
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                alert(data.message || 'Could not complete RSVP.');
+                btnElement.disabled = false;
+                btnElement.textContent = '✓ RSVP to Donate at Camp';
+                return;
+            }
+            alert(data.message);
+            btnElement.textContent = '✅ RSVP Confirmed';
+        } catch (err) {
+            alert('Network error while registering RSVP.');
+            btnElement.disabled = false;
+            btnElement.textContent = '✓ RSVP to Donate at Camp';
+        }
+    }
+
+    // Fetch live donor statistics from backend.
+
+    async function loadDonorStatistics() {
+
+        const token = localStorage.getItem('token');
+        const errorElement = document.getElementById('statsError');
+
+        try {
+
+            const response = await fetch('/api/donor/dashboard-stats', {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.message || 'Unable to load donor statistics.'
+                );
+            }
+
+            const stats = data.stats || {};
+
+            // Total requests
+
+            document.getElementById('totalRequests').textContent =
+                Number(stats.total_requests ?? 0);
+
+            // Pending requests
+
+            document.getElementById('pendingRequests').textContent =
+                Number(stats.pending_requests ?? 0);
+
+            // Accepted requests
+
+            document.getElementById('acceptedRequests').textContent =
+                Number(stats.accepted_requests ?? 0);
+
+            // Donor availability
+
+            const availabilityElement =
+                document.getElementById('donorAvailability');
+
+            const availability = stats.availability || 'Not set';
+
+            availabilityElement.textContent = availability;
+
+            availabilityElement.classList.toggle(
+                'unavailable',
+                availability.toLowerCase() !== 'available'
+            );
+
+            // Mandatory NBTC Cooldown Lockout Banner
+
+            const lockBanner = document.getElementById('cooldownLockBanner');
+            const lockText = document.getElementById('cooldownLockText');
+
+            if (stats.cooldown && stats.cooldown.inCooldown) {
+                isDonorSafetyLocked = true;
+                lockText.textContent =
+                    `You donated ${stats.cooldown.daysElapsed} day(s) ago. Per India NBTC safety guidelines (${stats.cooldown.requiredDays}-day recovery period), your donor profile is automatically locked from accepting or receiving blood requests for ${stats.cooldown.daysRemaining} more day(s) until ${stats.cooldown.eligibleDate}.`;
+                lockBanner.style.display = 'block';
+            } else {
+                lockBanner.style.display = 'none';
+            }
+
+            errorElement.style.display = 'none';
+            errorElement.textContent = '';
+
+        } catch (error) {
+
+            console.error('Donor statistics error:', error);
+
+            errorElement.textContent =
+                error.message ||
+                'Could not load donor statistics. Please refresh the page.';
+
+            errorElement.style.display = 'block';
+
+            document.getElementById('totalRequests').textContent = '—';
+            document.getElementById('pendingRequests').textContent = '—';
+            document.getElementById('acceptedRequests').textContent = '—';
+
+            document.getElementById('donorAvailability').textContent =
+                'Unavailable';
+        }
+    }
+
+    // AI Feature #3: NBTC Eligibility & Pre/Post-Donation Care Handler
+
+    document.getElementById('runAiCareBtn').addEventListener('click', async () => {
+        const btn = document.getElementById('runAiCareBtn');
+        const panel = document.getElementById('aiResultPanel');
+        const banner = document.getElementById('aiStatusBanner');
+        const headline = document.getElementById('aiEligibilityHeadline');
+        const summary = document.getElementById('aiClinicalSummary');
+        const deferralList = document.getElementById('aiDeferralList');
+        const preList = document.getElementById('preDonationList');
+        const postList = document.getElementById('postDonationList');
+
+        btn.disabled = true;
+        btn.textContent = 'Checking NBTC Guidelines...';
+
+        try {
+            const payload = {
+                age: Number(document.getElementById('aiAge').value),
+                weightKg: Number(document.getElementById('aiWeight').value),
+                gender: document.getElementById('aiGender').value,
+                daysSinceLastDonation: Number(document.getElementById('aiDaysSince').value),
+                hasRecentIllnessOrMeds: document.getElementById('aiIllness').checked,
+                hadAlcoholLast24h: document.getElementById('aiAlcohol').checked,
+                hadTattooOrSurgery6m: document.getElementById('aiTattoo').checked
+            };
+
+            const res = await fetch('/api/ai/donor-guidance', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${storedToken}`
+                },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await res.json();
+
+            banner.className = 'ai-status-banner ' + (data.eligible ? 'eligible' : 'deferred');
+            headline.textContent = data.eligible
+                ? '✅ Eligible to Donate Blood (India NBTC Baseline Cleared)'
+                : '⚠️ Temporarily Deferred from Donating Blood';
+            summary.textContent = data.aiSummary || '';
+
+            deferralList.replaceChildren();
+            if (Array.isArray(data.deferrals) && data.deferrals.length > 0) {
+                data.deferrals.forEach(reason => {
+                    const li = document.createElement('li');
+                    li.textContent = reason;
+                    deferralList.appendChild(li);
+                });
+                deferralList.style.display = 'block';
+            } else {
+                deferralList.style.display = 'none';
+            }
+
+            preList.replaceChildren();
+            (data.preDonationRules || []).forEach(rule => {
+                const li = document.createElement('li');
+                li.textContent = rule;
+                preList.appendChild(li);
+            });
+
+            postList.replaceChildren();
+            (data.postDonationPrecautions || []).forEach(item => {
+                const li = document.createElement('li');
+                li.textContent = item;
+                postList.appendChild(li);
+            });
+
+            panel.style.display = 'block';
+        } catch (err) {
+            console.error('AI Care Guide error:', err);
+            alert('Unable to run eligibility check right now. Please try again.');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = '✨ Check NBTC Eligibility & View Precautions';
+        }
+    });
+
+    // Load statistics and automatically refresh every 30 seconds.
+
+    if (storedUser && storedToken) {
+
+        try {
+
+            const currentUser = JSON.parse(storedUser);
+
+            if (currentUser.role === 'donor') {
+
+                // Initial load of recall status, stats, and active camps.
+                (async () => {
+                    await checkConfidentialTtiRecall();
+                    await loadDonorStatistics();
+                    await loadActiveDonationCamps();
+                })();
+
+                // Automatically refresh every 30 seconds.
+                setInterval(() => {
+
+                    if (document.visibilityState === 'visible') {
+                        loadDonorStatistics();
+                    }
+
+                }, 30000);
+            }
+
+        } catch (error) {
+
+            console.error('Unable to read donor account:', error);
+        }
+    }
+
+    // Logout
+
+    document.getElementById('logoutButton').addEventListener('click', () => {
+
+        localStorage.removeItem('user');
+        localStorage.removeItem('token');
+
+        window.location.href = 'login.html';
+    });
+
+</script>
+
+</body>
+</html>

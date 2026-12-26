@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Request Status | Blood Connect</title>
+
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+
+    <style>
+        .bb-fallback-card {
+            margin-top: 28px;
+            border-left: 5px solid #c62828;
+        }
+
+        .bb-filter-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin: 15px 0;
+        }
+
+        .bb-filter-row input,
+        .bb-filter-row select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        .bb-actions-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .bb-result-item {
+            background: #fffafa;
+            border: 1px solid #f1d5d8;
+            border-radius: 10px;
+            padding: 16px;
+            margin-top: 12px;
+        }
+
+        .bb-result-item h3 {
+            margin: 0 0 6px;
+            color: #b91c1c;
+        }
+
+        .bb-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            background: #e0f2fe;
+            color: #075985;
+            margin-left: 6px;
+        }
+
+        .bb-escalate-btn {
+            margin-top: 10px;
+            padding: 9px 15px;
+            background: #c62828;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .bb-escalate-btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        .exempt-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13.5px;
+            margin: 10px 0;
+            color: #374151;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="navbar">
+        <h2>🩸 Blood Connect</h2>
+
+        <nav>
+            <a href="requester.html">Dashboard</a>
+            <a href="create-request.html">Create Request</a>
+            <a href="notifications.html">Notifications</a>
+            <a href="#" id="logoutLink">Logout</a>
+        </nav>
+    </header>
+
+    <main class="dashboard">
+
+        <section class="dashboard-header">
+            <h1>My Blood Requests</h1>
+            <p>
+                Track your blood requests and view donor responses.
+            </p>
+        </section>
+
+        <section class="dashboard-card">
+
+            <h2>Request History</h2>
+
+            <p id="requestMessage" role="status" aria-live="polite">
+                Loading your blood requests...
+            </p>
+
+            <div id="requestList"></div>
+
+            <a href="create-request.html" class="btn">
+                + Create New Request
+            </a>
+
+        </section>
+
+        <!-- ZERO-DONOR FALLBACK: NEARBY LICENSED BLOOD BANK STOCK ESCALATION -->
+        <section class="dashboard-card bb-fallback-card" aria-labelledby="bbEscalationHeading">
+            <h2 id="bbEscalationHeading">🏥 Escalate to Licensed Blood Bank (Zero-Donor / Urgent Fallback)</h2>
+            <p style="color:#4b5563; font-size:14px; line-height:1.5;">
+                If no individual donor has accepted your request yet, search nearby Admin-approved Blood Banks with
+                <strong>5-TTI cleared shelf stock</strong> and escalate a direct requisition.
+            </p>
+
+            <div class="bb-filter-row">
+                <div>
+                    <label for="escRequestId" style="display:block;font-size:13px;font-weight:700;margin-bottom:4px;">Request ID #</label>
+                    <input type="number" id="escRequestId" placeholder="e.g., 1" min="1">
+                </div>
+
+                <div>
+                    <label for="escBloodGroup" style="display:block;font-size:13px;font-weight:700;margin-bottom:4px;">Blood Group</label>
+                    <select id="escBloodGroup">
+                        <option value="O+">O+</option>
+                        <option value="O-">O-</option>
+                        <option value="A+">A+</option>
+                        <option value="A-">A-</option>
+                        <option value="B+">B+</option>
+                        <option value="B-">B-</option>
+                        <option value="AB+">AB+</option>
+                        <option value="AB-">AB-</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="escUnits" style="display:block;font-size:13px;font-weight:700;margin-bottom:4px;">Units Needed</label>
+                    <input type="number" id="escUnits" value="1" min="1" max="10">
+                </div>
+
+                <div>
+                    <label for="escSector" style="display:block;font-size:13px;font-weight:700;margin-bottom:4px;">Blood Bank Category</label>
+                    <select id="escSector">
+                        <option value="">All Licensed Categories</option>
+                        <option value="Government">Government (Subsidized Cap)</option>
+                        <option value="Charitable_Trust">Charitable / Red Cross Trust</option>
+                        <option value="Private">Private Licensed Blood Bank</option>
+                    </select>
+                </div>
+            </div>
+
+            <label class="exempt-label">
+                <input type="checkbox" id="escExemptFree">
+                Patient qualifies for NBTC 100% Free Blood Mandate (Thalassemia, Hemophilia, Sickle Cell, or BPL)
+            </label>
+
+            <input type="hidden" id="escLat">
+            <input type="hidden" id="escLon">
+
+            <div class="bb-actions-bar">
+                <button type="button" id="detectEscLocBtn" class="btn" style="background:#334155;">
+                    📍 Capture Hospital / My GPS Location
+                </button>
+                <button type="button" id="searchBloodBanksBtn" class="btn">
+                    🔎 Search Nearby Cleared Stock
+                </button>
+                <span id="escLocStatus" style="font-size:13px;color:#475569;"></span>
+            </div>
+
+            <div id="nearbyBloodBanksResults"></div>
+        </section>
+
+    </main>
+
+    <script>
+        (function () {
+            const storedUser = localStorage.getItem('user');
+            const storedToken = localStorage.getItem('token');
+
+            if (!storedUser || !storedToken) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            try {
+                const user = JSON.parse(storedUser);
+                if (!user || user.role !== 'requester') {
+                    window.location.href =
+                        user?.role === 'admin' ? 'admin.html' :
+                        user?.role === 'hospital' ? 'hospital.html' :
+                        user?.role === 'blood_bank' ? 'blood-bank.html' :
+                        user?.role === 'ngo' ? 'ngo.html' : 'donor.html';
+                }
+            } catch (error) {
+                localStorage.removeItem('user');
+                localStorage.removeItem('token');
+                window.location.href = 'login.html';
+            }
+        })();
+    </script>
+    <script src="../js/locationHelper.js"></script>
+    <script src="../js/dashboard.js"></script>
+    <script>
+        const escToken = localStorage.getItem('token');
+
+        function escapeEscHTML(val) {
+            return String(val ?? '').replace(/[&<>"']/g, ch => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
+            })[ch]);
+        }
+
+        document.getElementById('detectEscLocBtn').addEventListener('click', () => {
+            captureFullLocation({
+                statusEl: document.getElementById('escLocStatus'),
+                latInput: document.getElementById('escLat'),
+                lonInput: document.getElementById('escLon'),
+                label: 'Patient / Hospital'
+            });
+        });
+
+        document.getElementById('searchBloodBanksBtn').addEventListener('click', async () => {
+            const resultsDiv = document.getElementById('nearbyBloodBanksResults');
+            const bloodGroup = document.getElementById('escBloodGroup').value;
+            const sectorType = document.getElementById('escSector').value;
+            let lat = document.getElementById('escLat').value;
+            let lon = document.getElementById('escLon').value;
+
+            if (!lat || !lon) {
+                const captured = await captureFullLocation({
+                    statusEl: document.getElementById('escLocStatus'),
+                    latInput: document.getElementById('escLat'),
+                    lonInput: document.getElementById('escLon'),
+                    label: 'Patient / Hospital'
+                });
+                if (!captured) return;
+                lat = captured.lat;
+                lon = captured.lon;
+            }
+
+            resultsDiv.innerHTML = '<p style="font-size:14px;color:#475569;">Searching nearby licensed Blood Banks with TTI-cleared units...</p>';
+
+            try {
+                const params = new URLSearchParams({
+                    blood_group: bloodGroup,
+                    latitude: lat,
+                    longitude: lon,
+                    radius_km: 35
+                });
+                if (sectorType) params.append('sector_type', sectorType);
+
+                const res = await fetch(`/api/blood-banks/nearby-stock?${params.toString()}`, {
+                    headers: { 'Authorization': `Bearer ${escToken}` }
+                });
+                const data = await res.json();
+
+                if (!res.ok || !data.success) {
+                    resultsDiv.innerHTML = `<p style="color:#b91c1c;">${escapeEscHTML(data.message || 'Search failed.')}</p>`;
+                    return;
+                }
+
+                const banks = data.blood_banks || [];
+                if (!banks.length) {
+                    resultsDiv.innerHTML = `<p style="color:#6b7280;font-size:14px;">No licensed Blood Banks within 35 km currently have cleared <strong>${escapeEscHTML(bloodGroup)}</strong> shelf stock.</p>`;
+                    return;
+                }
+
+                resultsDiv.innerHTML = banks.map(bb => `
+                    <div class="bb-result-item">
+                        <h3>
+                            ${escapeEscHTML(bb.blood_bank_name)}
+                            <span class="bb-badge">${escapeEscHTML(bb.fee_guidance?.sector_badge || bb.sector_type)}</span>
+                            ${Number(bb.is_rbtc) === 1 ? '<span class="bb-badge" style="background:#fef3c7;color:#92400e;">⭐ 24×7 RBTC</span>' : ''}
+                        </h3>
+                        <p style="margin:4px 0;font-size:13.5px;">
+                            <strong>Distance:</strong> ${Number(bb.distance_km).toFixed(1)} km |
+                            <strong>TTI-Cleared Shelf Stock (${escapeEscHTML(bloodGroup)}):</strong> <span style="color:#15803d;font-weight:700;">${Number(bb.units_available)} unit(s)</span>
+                        </p>
+                        <p style="margin:4px 0;font-size:13.5px;">
+                            <strong>Address:</strong> ${escapeEscHTML(bb.address)}, ${escapeEscHTML(bb.area)}, ${escapeEscHTML(bb.city)} |
+                            <strong>24×7 Desk:</strong> ${escapeEscHTML(bb.contact_number)}
+                        </p>
+                        <p style="margin:4px 0;font-size:13px;color:#475569;">
+                            <strong>NBTC Processing Cap:</strong> ${escapeEscHTML(bb.fee_guidance?.whole_blood_prbc_cap || 'Standard NBTC Cap')} — ${escapeEscHTML(bb.fee_guidance?.free_policy || '')}
+                        </p>
+                        <button
+                            type="button"
+                            class="bb-escalate-btn"
+                            onclick="escalateToBloodBank(${Number(bb.blood_bank_id)}, '${escapeEscHTML(bb.blood_bank_name)}', this)">
+                            🚨 Send Stock Requisition to ${escapeEscHTML(bb.blood_bank_name)}
+                        </button>
+                    </div>
+                `).join('');
+            } catch (err) {
+                console.error('Nearby blood bank error:', err);
+                resultsDiv.innerHTML = '<p style="color:#b91c1c;">Network error searching blood banks.</p>';
+            }
+        });
+
+        async function escalateToBloodBank(bloodBankId, bankName, btn) {
+            const requestId = Number(document.getElementById('escRequestId').value);
+            const bloodGroup = document.getElementById('escBloodGroup').value;
+            const unitsRequested = Number(document.getElementById('escUnits').value || 1);
+            const isExemptFree = document.getElementById('escExemptFree').checked ? 1 : 0;
+
+            if (!requestId || requestId <= 0) {
+                alert('Please enter your Request ID # from the Request History list above before escalating.');
+                document.getElementById('escRequestId').focus();
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'Sending Requisition...';
+
+            try {
+                const res = await fetch('/api/blood-banks/escalate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${escToken}`
+                    },
+                    body: JSON.stringify({
+                        request_id: requestId,
+                        blood_bank_id: bloodBankId,
+                        blood_group: bloodGroup,
+                        units_requested: unitsRequested,
+                        is_exempt_free_category: isExemptFree
+                    })
+                });
+                const data = await res.json();
+
+                if (!res.ok || !data.success) {
+                    alert(data.message || 'Escalation failed.');
+                    btn.disabled = false;
+                    btn.textContent = `🚨 Send Stock Requisition to ${bankName}`;
+                    return;
+                }
+
+                alert(`${data.message} (Escalation #${data.escalation_id})`);
+                btn.textContent = '✅ Requisition Sent to Blood Bank';
+            } catch (err) {
+                alert('Unable to send requisition. Please try again.');
+                btn.disabled = false;
+                btn.textContent = `🚨 Send Stock Requisition to ${bankName}`;
+            }
+        }
+    </script>
+
+</body>
+</html>

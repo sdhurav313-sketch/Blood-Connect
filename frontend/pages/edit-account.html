@@ -1,0 +1,165 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Account | Blood Connect</title>
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <style>
+        .account-container {
+            max-width: 520px;
+            margin: 50px auto;
+            padding: 25px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .account-container h1 {
+            margin-bottom: 10px;
+        }
+
+        .account-container p {
+            color: #666;
+        }
+
+        .account-container label {
+            display: block;
+            margin-top: 18px;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        .account-container input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        .account-container button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 22px;
+            background: #c62828;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        #message {
+            margin-top: 15px;
+            overflow-wrap: anywhere;
+        }
+    </style>
+</head>
+<body>
+    <main class="account-container">
+        <h1>Edit Account</h1>
+        <p>Update your email address and phone number.</p>
+
+        <form id="editAccountForm">
+            <label for="accountName">Full Name</label>
+            <input id="accountName" type="text" readonly>
+
+            <label for="accountEmail">Email Address</label>
+            <input
+                id="accountEmail"
+                type="email"
+                required
+                maxlength="254"
+                autocomplete="email"
+            >
+
+            <label for="accountPhone">Phone Number</label>
+            <input
+                id="accountPhone"
+                type="tel"
+                maxlength="20"
+                pattern="[0-9+() -]{7,20}"
+                autocomplete="tel"
+            >
+
+            <button type="submit">Save Changes</button>
+        </form>
+
+        <p id="message" role="status" aria-live="polite"></p>
+    </main>
+
+    <script>
+        const user = JSON.parse(localStorage.getItem('user') || 'null');
+        const token = localStorage.getItem('token');
+
+        const form = document.getElementById('editAccountForm');
+        const message = document.getElementById('message');
+
+        if (!user || !token) {
+            alert('Please log in again.');
+            window.location.href = 'login.html';
+        } else {
+            document.getElementById('accountName').value = user.name || '';
+            document.getElementById('accountEmail').value = user.email || '';
+            document.getElementById('accountPhone').value = user.phone || '';
+        }
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            if (!user || !token) {
+                message.textContent = 'Please log in again.';
+                return;
+            }
+
+            const email = document.getElementById('accountEmail').value.trim();
+            const phone = document.getElementById('accountPhone').value.trim();
+
+            if (!email) {
+                message.textContent = 'Email address is required.';
+                return;
+            }
+
+            message.textContent = 'Saving changes...';
+
+            try {
+                const response = await fetch('/api/auth/update-account', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ email, phone })
+                });
+
+                const data = await response.json();
+
+                if (response.status === 401) {
+                    localStorage.removeItem('user');
+                    localStorage.removeItem('token');
+                    alert('Your session has expired. Please log in again.');
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                if (!response.ok) {
+                    message.textContent = data.message || 'Could not update account.';
+                    return;
+                }
+
+                // Update the cached profile with the server response.
+                user.email = data.email;
+                user.phone = data.phone;
+
+                localStorage.setItem('user', JSON.stringify(user));
+
+                message.textContent = data.message || 'Account updated successfully.';
+            } catch (error) {
+                console.error('Account update error:', error);
+                message.textContent = 'Unable to connect to the server.';
+            }
+        });
+    </script>
+</body>
+</html>

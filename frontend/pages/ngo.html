@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NGO Camp Mobilization Portal — Blood Connect</title>
+  <link rel="stylesheet" href="../css/dashboard.css" />
+  <style>
+    .section-box { background: #fff; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; margin-top: 1rem; }
+    input, select { padding: 0.65rem; border: 1px solid #cbd5e1; border-radius: 6px; width: 100%; box-sizing: border-box; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    th, td { padding: 0.65rem; border-bottom: 1px solid #e2e8f0; text-align: left; font-size: 0.9rem; }
+    .loc-btn { background: #1e293b; color: #fff; border: none; padding: 0.65rem 1rem; border-radius: 6px; cursor: pointer; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <nav class="navbar" style="display:flex;justify-content:space-between;align-items:center;padding:1rem 2rem;background:#b91c1c;color:#fff;">
+    <div style="font-weight:700;font-size:1.15rem;">🤝 Blood Connect — NGO Voluntary Camp Portal</div>
+    <button onclick="localStorage.clear(); window.location.href='login.html';" style="background:#fff;color:#b91c1c;border:none;padding:6px 12px;border-radius:6px;font-weight:600;cursor:pointer;">Logout</button>
+  </nav>
+
+  <main style="max-width: 1050px; margin: 2rem auto; padding: 0 1rem;">
+    <div class="section-box">
+      <h2 id="ngoTitle" style="margin:0;">Loading NGO Profile...</h2>
+      <p id="ngoMeta" style="color: #475569; margin-top: 0.4rem;"></p>
+    </div>
+
+    <div class="section-box">
+      <h3>Schedule Voluntary Blood Donation Camp (NBTC Partnered)</h3>
+      <p style="font-size: 0.85rem; color: #64748b;">Under India NBTC & Drugs & Cosmetics Rules, every NGO camp must partner with an Admin-approved Blood Bank for medical collection and mandatory TTI screening.</p>
+      <form id="campForm">
+        <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap; margin-top:0.85rem;">
+          <button type="button" id="useCampLocationBtn" class="loc-btn">📍 Use Current Camp Location (Auto-Fill Address & GPS)</button>
+          <span id="campLocationStatus" style="font-size:0.85rem; color:#475569;">Click to auto-fill venue address, city, and GPS coordinates.</span>
+        </div>
+
+        <div class="form-grid">
+          <input type="text" id="campTitle" placeholder="Camp Title (e.g., Campus Blood Drive)" required />
+          <select id="partnerBankSelect" required>
+            <option value="">Select Licensed Blood Bank Partner...</option>
+          </select>
+          <input type="date" id="campDate" required />
+          <input type="text" id="targetGroups" placeholder="Target Blood Groups (e.g., All Groups, O-, B+)" value="All Groups" />
+          <input type="text" id="venueAddress" placeholder="Full Venue Address" required />
+          <input type="text" id="campCity" placeholder="City" required />
+          <input type="number" step="any" id="campLat" placeholder="Latitude (auto or manual)" required />
+          <input type="number" step="any" id="campLon" placeholder="Longitude (auto or manual)" required />
+        </div>
+
+        <button type="submit" style="margin-top: 1rem; background: #dc2626; color: #fff; border: none; padding: 0.7rem 1.4rem; border-radius: 8px; cursor: pointer; font-weight: 600;">
+          Submit Camp for Blood Bank Medical Approval
+        </button>
+      </form>
+    </div>
+
+    <div class="section-box">
+      <h3>Our Scheduled & Past Blood Donation Camps</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Camp Title</th>
+            <th>Partnered Blood Bank (Category)</th>
+            <th>Date</th>
+            <th>Venue</th>
+            <th>Donor RSVPs</th>
+            <th>NBTC Partnership Status</th>
+          </tr>
+        </thead>
+        <tbody id="ngoCampsBody"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script src="../js/locationHelper.js"></script>
+  <script>
+    const token = localStorage.getItem('token');
+    if (!token) window.location.href = 'login.html';
+
+    document.getElementById('useCampLocationBtn').addEventListener('click', () => {
+      captureFullLocation({
+        statusEl: document.getElementById('campLocationStatus'),
+        latInput: document.getElementById('campLat'),
+        lonInput: document.getElementById('campLon'),
+        addressInput: document.getElementById('venueAddress'),
+        cityInput: document.getElementById('campCity'),
+        label: 'Camp Venue'
+      });
+    });
+
+    async function loadNgoDashboard() {
+      const res = await fetch('/api/ngos/dashboard', {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const data = await res.json();
+      if (!data.success) return alert(data.message);
+
+      document.getElementById('ngoTitle').textContent = data.ngo.ngo_name;
+      document.getElementById('ngoMeta').innerHTML = `Registration ID: <strong>${data.ngo.registration_number}</strong> | City: ${data.ngo.city} | Admin Verification: <strong>${data.ngo.verification_status}</strong>`;
+
+      const select = document.getElementById('partnerBankSelect');
+      select.innerHTML = '<option value="">Select Licensed Blood Bank Partner...</option>' +
+        data.approvedBanks.map(b => `<option value="${b.blood_bank_id}">${b.blood_bank_name} [${b.sector_type}${b.is_rbtc ? ' - RBTC' : ''}] — ${b.area}</option>`).join('');
+
+      document.getElementById('ngoCampsBody').innerHTML = data.camps.length ? data.camps.map(c => `
+        <tr>
+          <td><strong>${c.camp_title}</strong></td>
+          <td>${c.blood_bank_name} (${c.sector_type})</td>
+          <td>${String(c.camp_date).split('T')[0]}</td>
+          <td>${c.venue_address}, ${c.city}</td>
+          <td><strong>${c.rsvp_count}</strong> registered</td>
+          <td>${c.partnership_status}</td>
+        </tr>
+      `).join('') : '<tr><td colspan="6">No camps scheduled yet.</td></tr>';
+    }
+
+    document.getElementById('campForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await fetch('/api/ngos/camps', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          camp_title: document.getElementById('campTitle').value,
+          partner_blood_bank_id: document.getElementById('partnerBankSelect').value,
+          camp_date: document.getElementById('campDate').value,
+          target_blood_groups: document.getElementById('targetGroups').value,
+          venue_address: document.getElementById('venueAddress').value,
+          city: document.getElementById('campCity').value,
+          latitude: document.getElementById('campLat').value,
+          longitude: document.getElementById('campLon').value
+        })
+      });
+      const data = await res.json();
+      alert(data.message);
+      loadNgoDashboard();
+    });
+
+    loadNgoDashboard();
+  </script>
+</body>
+</html>

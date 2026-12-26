@@ -1,0 +1,608 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donor Profile - Blood Connect</title>
+
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    >
+
+    <style>
+        .location-section {
+            margin: 20px 0;
+        }
+
+        .location-section label {
+            display: block;
+            margin: 12px 0 6px;
+            font-weight: 600;
+        }
+
+        .location-search {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .location-search input {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .location-search button,
+        #resetDonorLocation {
+            padding: 10px 14px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        #donorMap {
+            width: 100%;
+            height: 350px;
+            margin-top: 12px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            z-index: 1;
+        }
+
+        #locationResults {
+            margin: 8px 0;
+        }
+
+        .location-result {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 10px;
+            margin: 5px 0;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .location-result:hover {
+            background: #f2f2f2;
+        }
+
+        #locationMessage {
+            margin-top: 8px;
+            font-size: 14px;
+        }
+
+        .coordinates {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .coordinates > div {
+            flex: 1;
+            min-width: 130px;
+        }
+
+        .coordinates input {
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        #donorName,
+        #donorEmail,
+        #donorPhone {
+            background: #f3f4f6;
+            cursor: not-allowed;
+        }
+
+        .profile-name-note {
+            margin-top: 5px;
+            color: #666;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="logo">🩸 Blood Connect</div>
+
+    <nav>
+        <a href="donor.html">Dashboard</a>
+        <a href="notifications.html">Notifications</a>
+        <a href="../index.html" id="logoutLink">Logout</a>
+    </nav>
+</header>
+
+<main class="dashboard">
+
+    <section class="dashboard-header">
+        <h1>My Donor Profile</h1>
+        <p>Maintain your donor information and availability.</p>
+    </section>
+
+    <section class="profile-form">
+
+        <form id="donorProfileForm">
+
+            <!-- Registered account information -->
+
+            <h3>Account Information</h3>
+
+            <label for="donorName">Full Name</label>
+            <input
+                type="text"
+                id="donorName"
+                readonly
+                placeholder="Loading your name..."
+            >
+
+            <label for="donorEmail">Email Address</label>
+            <input
+                type="email"
+                id="donorEmail"
+                readonly
+                placeholder="Loading your email..."
+            >
+
+            <label for="donorPhone">Phone Number</label>
+            <input
+                type="tel"
+                id="donorPhone"
+                readonly
+                placeholder="Loading your phone number..."
+            >
+
+            <p class="profile-name-note">
+                Your name, email and phone number come from your registered account.
+            </p>
+
+            <!-- Blood group -->
+
+            <label for="blood_group">Blood Group</label>
+            <select id="blood_group" required>
+                <option value="">Select Blood Group</option>
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+            </select>
+
+            <!-- Age -->
+
+            <label for="age">Age</label>
+            <input
+                type="number"
+                id="age"
+                min="18"
+                max="65"
+                required
+            >
+
+            <!-- Gender -->
+
+            <label for="gender">Gender</label>
+            <select id="gender" required>
+                <option value="">Select Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+            </select>
+
+            <!-- Address -->
+
+            <label for="state">State</label>
+            <input
+                type="text"
+                id="state"
+                placeholder="Enter State"
+                required
+            >
+
+            <label for="city">City</label>
+            <input
+                type="text"
+                id="city"
+                placeholder="Enter City"
+                required
+            >
+
+            <label for="area">Area</label>
+            <input
+                type="text"
+                id="area"
+                placeholder="Enter Area"
+                required
+            >
+
+            <!-- Donor location -->
+
+            <div class="location-section">
+
+                <h3>Donor Location</h3>
+
+                <p>
+                    Search for your location and select a result,
+                    or click the map to place the marker.
+                </p>
+
+                <label for="donorLocationSearch">Search Location</label>
+
+                <div class="location-search">
+                    <input
+                        type="text"
+                        id="donorLocationSearch"
+                        placeholder="Enter area, city, or address"
+                    >
+
+                    <button type="button" id="searchDonorLocation">
+                        Search
+                    </button>
+                </div>
+
+                <div id="locationMessage" role="status" aria-live="polite">
+                    Search for a location to select your map position.
+                </div>
+
+                <div id="locationResults"></div>
+
+                <div id="donorMap"></div>
+
+                <div class="coordinates">
+
+                    <div>
+                        <label for="latitude">Latitude</label>
+                        <input
+                            type="text"
+                            id="latitude"
+                            readonly
+                            placeholder="Not selected"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="longitude">Longitude</label>
+                        <input
+                            type="text"
+                            id="longitude"
+                            readonly
+                            placeholder="Not selected"
+                        >
+                    </div>
+
+                </div>
+
+                <button type="button" id="resetDonorLocation">
+                    Clear Location
+                </button>
+
+            </div>
+
+            <!-- Availability -->
+
+            <label for="availability">Availability</label>
+            <select id="availability" required>
+                <option value="">Select Availability</option>
+                <option value="Available">Available</option>
+                <option value="Temporarily Unavailable">
+                    Temporarily Unavailable
+                </option>
+                <option value="Not Accepting Requests">
+                    Not Accepting Requests
+                </option>
+            </select>
+
+            <!-- Emergency requests -->
+
+            <label for="emergency_requests_enabled">
+                Emergency Requests
+            </label>
+
+            <select id="emergency_requests_enabled" required>
+                <option value="">Select Option</option>
+                <option value="1">Yes, receive emergency requests</option>
+                <option value="0">No, don't receive emergency requests</option>
+            </select>
+
+            <!-- Last donation -->
+
+            <label for="last_donation_date">Last Donation Date</label>
+            <input
+                type="date"
+                id="last_donation_date"
+            >
+
+            <!-- Contact preference -->
+
+            <label for="contact_preference">Contact Preference</label>
+            <select id="contact_preference" required>
+                <option value="">Select Preference</option>
+                <option value="Phone">Phone</option>
+                <option value="Email">Email</option>
+                <option value="In-App">In-App</option>
+            </select>
+
+            <button type="submit" class="primary-btn">
+                Save Donor Profile
+            </button>
+
+        </form>
+
+    </section>
+
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+(() => {
+    // =====================================
+    // LOAD REGISTERED ACCOUNT INFORMATION
+    // =====================================
+
+    const nameInput = document.getElementById('donorName');
+    const emailInput = document.getElementById('donorEmail');
+    const phoneInput = document.getElementById('donorPhone');
+
+    try {
+        const user = JSON.parse(
+            localStorage.getItem('user') || 'null'
+        );
+
+        if (user) {
+            nameInput.value = user.name || 'Name unavailable';
+            emailInput.value = user.email || 'Email unavailable';
+            phoneInput.value = user.phone || 'Phone number unavailable';
+        } else {
+            nameInput.value = 'Name unavailable';
+            emailInput.value = 'Email unavailable';
+            phoneInput.value = 'Phone number unavailable';
+        }
+    } catch (error) {
+        console.error('Could not load user details:', error);
+
+        nameInput.value = 'Name unavailable';
+        emailInput.value = 'Email unavailable';
+        phoneInput.value = 'Phone number unavailable';
+    }
+
+    // =====================================
+    // DONOR LOCATION MAP
+    // =====================================
+
+    const mapElement = document.getElementById('donorMap');
+    const searchInput = document.getElementById('donorLocationSearch');
+    const searchButton = document.getElementById('searchDonorLocation');
+    const resultsElement = document.getElementById('locationResults');
+    const messageElement = document.getElementById('locationMessage');
+    const latitudeInput = document.getElementById('latitude');
+    const longitudeInput = document.getElementById('longitude');
+    const resetButton = document.getElementById('resetDonorLocation');
+
+    if (!mapElement || !window.L) {
+        messageElement.textContent =
+            'Map could not load. Check your internet connection and reload.';
+        return;
+    }
+
+    const defaultLatitude = 20.5937;
+    const defaultLongitude = 78.9629;
+
+    const map = L.map('donorMap').setView(
+        [defaultLatitude, defaultLongitude],
+        5
+    );
+
+    L.tileLayer(
+        'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+        {
+            attribution: '&copy; OpenStreetMap contributors',
+            maxZoom: 19
+        }
+    ).addTo(map);
+
+    let marker = null;
+
+    function selectLocation(lat, lon, label) {
+        lat = Number(lat);
+        lon = Number(lon);
+
+        if (
+            !Number.isFinite(lat) ||
+            !Number.isFinite(lon) ||
+            lat < -90 || lat > 90 ||
+            lon < -180 || lon > 180
+        ) {
+            messageElement.textContent =
+                'Invalid location coordinates.';
+            return;
+        }
+
+        latitudeInput.value = lat.toFixed(8);
+        longitudeInput.value = lon.toFixed(8);
+
+        if (marker) {
+            marker.setLatLng([lat, lon]);
+        } else {
+            marker = L.marker([lat, lon], {
+                draggable: true
+            }).addTo(map);
+
+            marker.on('dragend', () => {
+                const position = marker.getLatLng();
+
+                latitudeInput.value = position.lat.toFixed(8);
+                longitudeInput.value = position.lng.toFixed(8);
+
+                messageElement.textContent =
+                    'Marker moved. Coordinates updated.';
+            });
+        }
+
+        marker.bindPopup(
+            label || 'Selected donor location'
+        ).openPopup();
+
+        map.setView([lat, lon], 16);
+
+        messageElement.textContent =
+            'Location selected. Save your donor profile to store it.';
+    }
+
+    // Select a location by clicking the map.
+
+    map.on('click', (event) => {
+        selectLocation(
+            event.latlng.lat,
+            event.latlng.lng,
+            'Selected donor location'
+        );
+    });
+
+    // Restore saved location when dashboard.js loads the profile.
+
+    window.addEventListener('donor-profile-loaded', (event) => {
+        const { latitude, longitude } = event.detail || {};
+
+        if (
+            latitude === null || latitude === undefined || latitude === '' ||
+            longitude === null || longitude === undefined || longitude === ''
+        ) {
+            latitudeInput.value = '';
+            longitudeInput.value = '';
+            return;
+        }
+
+        selectLocation(
+            latitude,
+            longitude,
+            'Your saved donor location'
+        );
+    });
+
+    // Search for a location using OpenStreetMap Nominatim.
+
+    async function searchLocation() {
+        const query = searchInput.value.trim();
+
+        if (!query) {
+            messageElement.textContent =
+                'Enter a location to search.';
+            return;
+        }
+
+        searchButton.disabled = true;
+        messageElement.textContent = 'Searching for locations...';
+        resultsElement.replaceChildren();
+
+        try {
+            const url = new URL(
+                'https://nominatim.openstreetmap.org/search'
+            );
+
+            url.search = new URLSearchParams({
+                q: query,
+                format: 'jsonv2',
+                limit: '5'
+            }).toString();
+
+            const response = await fetch(url.toString(), {
+                headers: {
+                    Accept: 'application/json'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error('Location search failed.');
+            }
+
+            const locations = await response.json();
+
+            if (locations.length === 0) {
+                messageElement.textContent =
+                    'No locations found. Try another search term.';
+                return;
+            }
+
+            messageElement.textContent =
+                'Select the correct location from the results.';
+
+            locations.forEach((location) => {
+                const button = document.createElement('button');
+
+                button.type = 'button';
+                button.className = 'location-result';
+                button.textContent = location.display_name;
+
+                button.addEventListener('click', () => {
+                    selectLocation(
+                        location.lat,
+                        location.lon,
+                        location.display_name
+                    );
+
+                    resultsElement.replaceChildren();
+                });
+
+                resultsElement.appendChild(button);
+            });
+
+        } catch (error) {
+            console.error('Location search error:', error);
+
+            messageElement.textContent =
+                'Location search failed. Check your internet connection.';
+        } finally {
+            searchButton.disabled = false;
+        }
+    }
+
+    searchButton.addEventListener('click', searchLocation);
+
+    searchInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            searchLocation();
+        }
+    });
+
+    // Clear selected location.
+
+    resetButton.addEventListener('click', () => {
+        latitudeInput.value = '';
+        longitudeInput.value = '';
+        resultsElement.replaceChildren();
+
+        if (marker) {
+            map.removeLayer(marker);
+            marker = null;
+        }
+
+        messageElement.textContent =
+            'Location cleared. Select a location before saving if required.';
+
+        map.setView([defaultLatitude, defaultLongitude], 5);
+    });
+
+    // Correct Leaflet sizing after the page renders.
+
+    setTimeout(() => map.invalidateSize(), 100);
+
+})();
+</script>
+
+<script src="../js/dashboard.js"></script>
+
+</body>
+</html>

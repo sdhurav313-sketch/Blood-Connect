@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Blood Requests - Blood Connect</title>
+
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+
+    <style>
+        .request-toolbar {
+            margin: 20px 0;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .request-toolbar select {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            min-width: 180px;
+        }
+
+        .request-card {
+            background: white;
+            padding: 20px;
+            margin: 16px 0;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #00000012;
+        }
+
+        .request-card h2 {
+            margin-top: 0;
+            color: #b5121b;
+        }
+
+        .request-card p {
+            margin: 9px 0;
+            line-height: 1.5;
+        }
+
+        .request-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+
+        .request-actions button {
+            padding: 11px 20px;
+            cursor: pointer;
+            border: 0;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .accept-btn {
+            background: #198754;
+            color: white;
+        }
+
+        .decline-btn {
+            background: #dc3545;
+            color: white;
+        }
+
+        .accept-btn:hover {
+            background: #146c43;
+        }
+
+        .decline-btn:hover {
+            background: #bb2d3b;
+        }
+
+        .request-actions button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .request-status {
+            font-weight: bold;
+        }
+
+        .pending-status {
+            color: #b7791f;
+        }
+
+        .accepted-status {
+            color: #198754;
+        }
+
+        .declined-status {
+            color: #dc3545;
+        }
+
+        .emergency-critical {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .emergency-urgent {
+            color: #d35400;
+            font-weight: bold;
+        }
+
+        .emergency-normal {
+            color: #198754;
+        }
+
+        .request-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 15px;
+            background: #f1f1f1;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        #requestMessage {
+            margin: 16px 0;
+            line-height: 1.5;
+        }
+
+        .message-success {
+            color: #198754;
+        }
+
+        .message-error {
+            color: #dc3545;
+        }
+
+        .message-info {
+            color: #555;
+        }
+
+        .refresh-btn {
+            padding: 10px 15px;
+            border: 0;
+            border-radius: 6px;
+            background: #b5121b;
+            color: white;
+            cursor: pointer;
+        }
+
+        .empty-message {
+            padding: 25px;
+            text-align: center;
+            background: white;
+            border-radius: 10px;
+            color: #666;
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <div class="logo">🩸 Blood Connect</div>
+
+    <nav>
+        <a href="donor.html">Dashboard</a>
+        <a href="donor-requests.html">Blood Requests</a>
+        <a href="notifications.html">Notifications</a>
+        <a href="donor-profile.html">My Profile</a>
+        <a href="../index.html" id="logoutLink">Logout</a>
+    </nav>
+
+</header>
+
+
+<main class="dashboard">
+
+    <section class="dashboard-header">
+
+        <h1>Blood Requests for Me</h1>
+
+        <p>
+            Review blood requests matching your donor profile
+            and accept or decline them.
+        </p>
+
+    </section>
+
+
+    <!-- FILTER AND REFRESH -->
+
+    <section class="request-toolbar">
+
+        <label for="statusFilter">
+            Filter requests:
+        </label>
+
+        <select id="statusFilter">
+
+            <option value="All">All Requests</option>
+            <option value="Pending">Pending</option>
+            <option value="Accepted">Accepted</option>
+            <option value="Declined">Declined</option>
+
+        </select>
+
+        <button type="button"
+                class="refresh-btn"
+                id="refreshButton">
+
+            Refresh Requests
+
+        </button>
+
+    </section>
+
+
+    <p id="requestMessage"
+       class="message-info"
+       role="status"
+       aria-live="polite">
+
+        Loading blood requests...
+
+    </p>
+
+
+    <!-- REQUEST LIST -->
+
+    <section id="requestList"></section>
+
+</main>
+
+
+<script>
+
+// ========================================
+// DOM ELEMENTS
+// ========================================
+
+const requestMessage =
+    document.getElementById('requestMessage');
+
+const requestList =
+    document.getElementById('requestList');
+
+const statusFilter =
+    document.getElementById('statusFilter');
+
+const refreshButton =
+    document.getElementById('refreshButton');
+
+
+let allRequests = [];
+
+let isLoading = false;
+
+
+// ========================================
+// AUTHENTICATION
+// ========================================
+
+function getLoggedInUser() {
+
+    try {
+
+        return JSON.parse(
+            localStorage.getItem('user') || 'null'
+        );
+
+    } catch (error) {
+
+        return null;
+
+    }
+
+}
+
+
+function getToken() {
+
+    return localStorage.getItem('token');
+
+}
+
+
+function checkAuthentication() {
+
+    const user = getLoggedInUser();
+
+    const token = getToken();
+
+    if (!token || !user) {
+
+        alert('Please log in first.');
+
+        window.location.href = 'login.html';
+
+        return false;
+
+    }
+
+    if (user.role !== 'donor') {
+
+        alert('Only donor accounts can access blood requests.');
+
+        window.location.href = 'login.html';
+
+        return false;
+
+    }
+
+    return true;
+
+}
+
+
+// ========================================
+// MESSAGE HELPER
+// ========================================
+
+function showMessage(message, type = 'info') {
+
+    requestMessage.textContent = message;
+
+    requestMessage.className = `message-${type}`;
+
+}
+
+
+// ========================================
+// RESPONSE STATUS
+// ========================================
+
+function getResponseStatus(request) {
+
+    return request.donor_response || 'Pending';
+
+}
+
+
+// ========================================
+// FORMAT DATE
+// ========================================
+
+function formatDate(dateValue) {
+
+    if (!dateValue) {
+        return 'Not specified';
+    }
+
+    const date = new Date(dateValue);
+
+    if (Number.isNaN(date.getTime())) {
+        return 'Not specified';
+    }
+
+    return date.toLocaleDateString('en-IN');
+
+}
+
+
+// ========================================
+// RENDER REQUESTS
+// ========================================
+
+function renderRequests() {
+
+    requestList.replaceChildren();
+
+    const selectedStatus = statusFilter.value;
+
+    const filteredRequests = allRequests
+        .filter(request => {
+
+            return selectedStatus === 'All' ||
+                getResponseStatus(request) === selectedStatus;
+
+        })
+        .sort((a, b) => {
+
+            const priority = {
+                Pending: 0,
+                Accepted: 1,
+                Declined: 2
+            };
+
+            const statusDifference =
+                (priority[getResponseStatus(a)] ?? 3) -
+                (priority[getResponseStatus(b)] ?? 3);
+
+            if (statusDifference !== 0) {
+                return statusDifference;
+            }
+
+            return Number(b.request_id) - Number(a.request_id);
+
+        });
+
+
+    if (filteredRequests.length === 0) {
+
+        const empty = document.createElement('div');
+
+        empty.className = 'empty-message';
+
+        empty.textContent =
+            selectedStatus === 'All'
+                ? 'No blood requests have been assigned to you yet.'
+                : `No ${selectedStatus.toLowerCase()} requests found.`;
+
+        requestList.appendChild(empty);
+
+        showMessage(
+            `Showing 0 of ${allRequests.length} request(s).`,
+            'info'
+        );
+
+        return;
+
+    }
+
+
+    showMessage(
+        `Showing ${filteredRequests.length} of ${allRequests.length} request(s).`,
+        'info'
+    );
+
+
+    filteredRequests.forEach(request => {
+
+        const card = document.createElement('article');
+
+        card.className = 'request-card';
+
+
+        // Request heading
+
+        const heading = document.createElement('h2');
+
+        heading.textContent =
+            `${request.required_blood_group || 'Blood'} Request`;
+
+        card.appendChild(heading);
+
+
+        // Request ID
+
+        addDetail(
+            card,
+            'Request ID',
+            `#${request.request_id}`
+        );
+
+
+        // Blood details
+
+        addDetail(
+            card,
+            'Required Blood Group',
+            request.required_blood_group || 'Not specified'
+        );
+
+        addDetail(
+            card,
+            'Units Required',
+            request.units_required ?? 'Not specified'
+        );
+
+
+        // Hospital details
+
+        addDetail(
+            card,
+            'Hospital',
+            request.hospital_name || 'Not provided'
+        );
+
+        addDetail(
+            card,
+            'Hospital Address',
+            request.hospital_address || 'Not provided'
+        );
+
+
+        // Distance
+
+        addDetail(
+            card,
+            'Distance from Hospital',
+            request.distance_km == null
+                ? 'Unavailable'
+                : `${request.distance_km} km (straight-line estimate)`
+        );
+
+
+        // Required date
+
+        addDetail(
+            card,
+            'Required Date',
+            formatDate(request.required_date)
+        );
+
+
+        // Emergency level
+
+        const emergencyParagraph =
+            document.createElement('p');
+
+        const emergencyLabel =
+            document.createElement('strong');
+
+        emergencyLabel.textContent = 'Emergency Level: ';
+
+        emergencyParagraph.appendChild(emergencyLabel);
+
+        const emergencyValue =
+            document.createElement('span');
+
+        emergencyValue.textContent =
+            request.emergency_level || 'Normal';
+
+        const emergency = String(
+            request.emergency_level || 'Normal'
+        ).toLowerCase();
+
+        if (emergency === 'critical') {
+            emergencyValue.className = 'emergency-critical';
+        } else if (emergency === 'urgent') {
+            emergencyValue.className = 'emergency-urgent';
+        } else {
+            emergencyValue.className = 'emergency-normal';
+        }
+
+        emergencyParagraph.appendChild(emergencyValue);
+
+        card.appendChild(emergencyParagraph);
+
+
+        // Blood request status
+
+        addDetail(
+            card,
+            'Overall Request Status',
+            request.blood_request_status || 'Unknown'
+        );
+
+
+        // Donor response status
+
+        const responseParagraph =
+            document.createElement('p');
+
+        responseParagraph.className = 'request-status';
+
+        const responseStatus = getResponseStatus(request);
+
+        responseParagraph.textContent =
+            `Your Response: ${responseStatus}`;
+
+        if (responseStatus === 'Accepted') {
+            responseParagraph.classList.add('accepted-status');
+        } else if (responseStatus === 'Declined') {
+            responseParagraph.classList.add('declined-status');
+        } else {
+            responseParagraph.classList.add('pending-status');
+        }
+
+        card.appendChild(responseParagraph);
+
+
+        // Action buttons
+
+        const actions =
+            document.createElement('div');
+
+        actions.className = 'request-actions';
+
+
+        if (
+            responseStatus === 'Pending' &&
+            ['Open', 'In Progress'].includes(request.blood_request_status)
+        ) {
+
+            const acceptButton =
+                document.createElement('button');
+
+            acceptButton.type = 'button';
+
+            acceptButton.className = 'accept-btn';
+
+            acceptButton.textContent = 'Accept Request';
+
+            acceptButton.addEventListener('click', () => {
+
+                respondToRequest(
+                    request.request_id,
+                    'Accepted',
+                    acceptButton,
+                    declineButton
+                );
+
+            });
+
+
+            const declineButton =
+                document.createElement('button');
+
+            declineButton.type = 'button';
+
+            declineButton.className = 'decline-btn';
+
+            declineButton.textContent = 'Decline Request';
+
+            declineButton.addEventListener('click', () => {
+
+                respondToRequest(
+                    request.request_id,
+                    'Declined',
+                    acceptButton,
+                    declineButton
+                );
+
+            });
+
+
+            actions.append(
+                acceptButton,
+                declineButton
+            );
+
+        } else {
+
+            const badge = document.createElement('span');
+
+            badge.className = 'request-badge';
+
+            badge.textContent =
+                responseStatus === 'Pending'
+                    ? 'Request is no longer accepting responses'
+                    : `Response recorded: ${responseStatus}`;
+
+            actions.appendChild(badge);
+
+        }
+
+
+        card.appendChild(actions);
+
+        requestList.appendChild(card);
+
+    });
+
+}
+
+
+// ========================================
+// ADD DETAIL TO REQUEST CARD
+// ========================================
+
+function addDetail(card, label, value) {
+
+    const paragraph = document.createElement('p');
+
+    const strong = document.createElement('strong');
+
+    strong.textContent = `${label}: `;
+
+    const span = document.createElement('span');
+
+    span.textContent = value;
+
+    paragraph.append(strong, span);
+
+    card.appendChild(paragraph);
+
+}
+
+
+// ========================================
+// LOAD DONOR REQUESTS
+// ========================================
+
+async function loadDonorRequests() {
+
+    if (!checkAuthentication()) {
+        return;
+    }
+
+    if (isLoading) {
+        return;
+    }
+
+    isLoading = true;
+
+    refreshButton.disabled = true;
+
+    showMessage(
+        'Loading your assigned blood requests...',
+        'info'
+    );
+
+    requestList.replaceChildren();
+
+
+    try {
+
+        const response = await fetch(
+            '/api/donor-requests',
+            {
+                method: 'GET',
+
+                headers: {
+                    'Authorization': `Bearer ${getToken()}`
+                }
+            }
+        );
+
+
+        const data = await response.json();
+
+
+        if (response.status === 401) {
+
+            localStorage.removeItem('user');
+
+            localStorage.removeItem('token');
+
+            alert('Your session has expired. Please log in again.');
+
+            window.location.href = 'login.html';
+
+            return;
+
+        }
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.message || 'Unable to load requests.'
+            );
+
+        }
+
+
+        allRequests = data.requests || [];
+
+        renderRequests();
+
+
+    } catch (error) {
+
+        console.error('Donor request loading error:', error);
+
+        showMessage(
+            error.message || 'Could not load blood requests.',
+            'error'
+        );
+
+
+    } finally {
+
+        isLoading = false;
+
+        refreshButton.disabled = false;
+
+    }
+
+}
+
+
+// ========================================
+// ACCEPT OR DECLINE REQUEST
+// ========================================
+
+async function respondToRequest(
+    requestId,
+    responseType,
+    acceptButton,
+    declineButton
+) {
+
+    if (!checkAuthentication()) {
+        return;
+    }
+
+
+    const actionText =
+        responseType === 'Accepted' ? 'accept' : 'decline';
+
+
+    const confirmed = window.confirm(
+        `Are you sure you want to ${actionText} blood request #${requestId}?`
+    );
+
+
+    if (!confirmed) {
+        return;
+    }
+
+
+    acceptButton.disabled = true;
+
+    declineButton.disabled = true;
+
+    acceptButton.textContent = 'Please wait...';
+
+
+    try {
+
+        const response = await fetch(
+            `/api/donor-requests/${encodeURIComponent(requestId)}/respond`,
+            {
+                method: 'POST',
+
+                headers: {
+                    'Content-Type': 'application/json',
+
+                    'Authorization': `Bearer ${getToken()}`
+                },
+
+                body: JSON.stringify({
+                    response: responseType
+                })
+            }
+        );
+
+
+        const data = await response.json();
+
+
+        if (response.status === 401) {
+
+            localStorage.removeItem('user');
+
+            localStorage.removeItem('token');
+
+            alert('Your session has expired. Please log in again.');
+
+            window.location.href = 'login.html';
+
+            return;
+
+        }
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.message || 'Unable to save your response.'
+            );
+
+        }
+
+
+        showMessage(
+            data.message || 'Your response was saved successfully.',
+            data.notification_sent === false ? 'info' : 'success'
+        );
+
+
+        // Reload requests and display the updated status.
+        await loadDonorRequests();
+
+
+    } catch (error) {
+
+        console.error('Donor response error:', error);
+
+        showMessage(
+            error.message || 'Could not save your response.',
+            'error'
+        );
+
+        acceptButton.disabled = false;
+
+        declineButton.disabled = false;
+
+        acceptButton.textContent = 'Accept Request';
+
+    }
+
+}
+
+
+// ========================================
+// EVENT LISTENERS
+// ========================================
+
+statusFilter.addEventListener(
+    'change',
+    renderRequests
+);
+
+
+refreshButton.addEventListener(
+    'click',
+    loadDonorRequests
+);
+
+
+document.getElementById('logoutLink')
+    .addEventListener('click', () => {
+
+        localStorage.removeItem('user');
+
+        localStorage.removeItem('token');
+
+    });
+
+
+// ========================================
+// INITIALIZE PAGE
+// ========================================
+
+loadDonorRequests();
+
+</script>
+
+</body>
+</html>

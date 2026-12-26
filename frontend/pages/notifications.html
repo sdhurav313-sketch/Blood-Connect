@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications | Blood Connect</title>
+
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+    <header class="navbar">
+        <h2>Blood Connect</h2>
+        <nav>
+            <a href="requester.html" id="dashboardNavLink">Dashboard</a>
+            <a href="request-status.html" id="requestsNavLink">My Requests</a>
+            <a href="#" id="logoutLink">Logout</a>
+        </nav>
+    </header>
+
+    <main class="dashboard">
+        <div class="dashboard-header">
+            <h1>Notifications</h1>
+            <p>Stay updated about your Blood Connect activity.</p>
+        </div>
+
+        <section class="dashboard-card">
+            <h2>Your Notifications</h2>
+
+            <p>Enable browser notifications to receive pop-up alerts.</p>
+
+            <button
+                type="button"
+                id="enableNotificationsBtn"
+                class="btn"
+            >
+                Enable Browser Notifications
+            </button>
+
+            <p id="notificationPermissionMessage" role="status"></p>
+
+            <hr>
+
+            <h3>Recent Notifications</h3>
+
+            <p id="notificationMessage">Loading notifications...</p>
+            <div id="notificationList"></div>
+        </section>
+    </main>
+
+    <script>
+        (function () {
+            const storedUser = localStorage.getItem('user');
+            const storedToken = localStorage.getItem('token');
+
+            if (!storedUser || !storedToken) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            try {
+                const user = JSON.parse(storedUser);
+                const dashboardLink = document.getElementById('dashboardNavLink');
+                const requestsLink = document.getElementById('requestsNavLink');
+
+                if (user.role === 'hospital') {
+                    dashboardLink.href = 'hospital.html';
+                    requestsLink.href = 'hospital-requests.html';
+                    requestsLink.textContent = 'Hospital Requests';
+                } else if (user.role === 'donor') {
+                    dashboardLink.href = 'donor.html';
+                    requestsLink.href = 'donor-requests.html';
+                    requestsLink.textContent = 'Blood Requests';
+                } else if (user.role === 'admin') {
+                    dashboardLink.href = 'admin.html';
+                    requestsLink.style.display = 'none';
+                }
+            } catch (error) {
+                localStorage.removeItem('user');
+                localStorage.removeItem('token');
+                window.location.href = 'login.html';
+            }
+        })();
+    </script>
+    <script src="../js/dashboard.js"></script>
+</body>
+</html>

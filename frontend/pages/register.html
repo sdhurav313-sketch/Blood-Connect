@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Blood Connect</title>
+
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../css/login.css">
+
+    <style>
+        .role-fields {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+        .role-fields h3 {
+            margin-bottom: 12px;
+        }
+
+        .role-fields input[type="text"],
+        .role-fields input[type="tel"],
+        .role-fields select,
+        .role-fields textarea {
+            width: 100%;
+            margin-bottom: 12px;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
+        .role-fields label {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .checkbox-row input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+        }
+
+        .location-btn {
+            margin-bottom: 12px;
+            padding: 10px;
+            cursor: pointer;
+        }
+
+        .location-status {
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        #registerMessage {
+            margin-top: 12px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="navbar">
+        <div class="logo">🩸 Blood Connect</div>
+
+        <nav>
+            <a href="../index.html">Home</a>
+            <a href="login.html">Login</a>
+        </nav>
+    </header>
+
+    <main class="login-container">
+        <section class="login-box">
+
+            <h1>Create Account</h1>
+
+            <p>Join Blood Connect and help save lives</p>
+
+            <form id="registerForm">
+
+                <label for="name">Full Name (Coordinator / Account Holder)</label>
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    placeholder="Enter your full name"
+                    autocomplete="name"
+                    required
+                >
+
+                <label for="email">Email Address</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="Enter your email address"
+                    autocomplete="email"
+                    required
+                >
+
+                <label for="phone">Phone Number</label>
+                <input
+                    type="tel"
+                    id="phone"
+                    name="phone"
+                    placeholder="Enter your phone number"
+                    autocomplete="tel"
+                    inputmode="tel"
+                    minlength="7"
+                    maxlength="20"
+                    pattern="[0-9+() -]{7,20}"
+                    title="Enter a valid phone number"
+                    required
+                >
+
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Create a password (minimum 8 characters)"
+                    autocomplete="new-password"
+                    minlength="8"
+                    required
+                >
+
+                <label for="role">Account Type</label>
+
+                <select id="role" name="role" required>
+                    <option value="">Select Account Type</option>
+                    <option value="donor">Donor</option>
+                    <option value="requester">Requester</option>
+                    <option value="hospital">Hospital</option>
+                    <option value="blood_bank">Licensed Blood Bank</option>
+                    <option value="ngo">NGO (Voluntary Camp Organizer)</option>
+                </select>
+
+
+                <!-- HOSPITAL DETAILS -->
+
+                <div id="hospitalFields" class="role-fields">
+
+                    <h3>Hospital Information</h3>
+
+                    <label>Hospital Location (Auto-Fill Address & GPS)</label>
+
+                    <button
+                        type="button"
+                        id="hospitalLocationButton"
+                        class="location-btn"
+                    >
+                        📍 Use Current Hospital Location
+                    </button>
+
+                    <p id="hospitalLocationStatus" class="location-status">
+                        Hospital GPS location is required.
+                    </p>
+
+                    <input type="hidden" id="hospital_latitude">
+                    <input type="hidden" id="hospital_longitude">
+
+                    <label for="hospital_name">Hospital Name</label>
+                    <input
+                        type="text"
+                        id="hospital_name"
+                        placeholder="Enter hospital name"
+                    >
+
+                    <label for="hospital_address">Hospital Address</label>
+                    <textarea
+                        id="hospital_address"
+                        placeholder="Enter complete hospital address"
+                        rows="3"
+                    ></textarea>
+
+                    <label for="state">State</label>
+                    <input
+                        type="text"
+                        id="state"
+                        placeholder="Enter state"
+                    >
+
+                    <label for="city">City</label>
+                    <input
+                        type="text"
+                        id="city"
+                        placeholder="Enter city"
+                    >
+
+                    <label for="area">Area</label>
+                    <input
+                        type="text"
+                        id="area"
+                        placeholder="Enter area or locality"
+                    >
+
+                    <label for="hospital_contact_number">Hospital Contact Number</label>
+                    <input
+                        type="tel"
+                        id="hospital_contact_number"
+                        placeholder="Enter hospital contact number"
+                        pattern="[0-9+() -]{7,20}"
+                        minlength="7"
+                        maxlength="20"
+                    >
+
+                    <label for="facility_type">Facility Type</label>
+                    <select id="facility_type">
+                        <option value="">Select facility type</option>
+                        <option value="Licensed Blood Centre">Licensed Blood Centre</option>
+                        <option value="Approved Blood Storage Centre">Approved Blood Storage Centre</option>
+                        <option value="Hospital">Hospital</option>
+                        <option value="Other">Other</option>
+                    </select>
+
+                    <label for="hospital_license_number">Licence / Approval Number</label>
+                    <input
+                        type="text"
+                        id="hospital_license_number"
+                        placeholder="Enter licence or approval number"
+                    >
+
+                    <label for="authorization_details">Authorization Details</label>
+                    <textarea
+                        id="authorization_details"
+                        placeholder="Provide relevant authorization details"
+                        rows="3"
+                    ></textarea>
+
+                    <p style="font-size: 13px; color: #555;">
+                        Hospital accounts require admin verification before participating in emergency coordination.
+                    </p>
+
+                </div>
+
+
+                <!-- BLOOD BANK DETAILS -->
+
+                <div id="bloodBankFields" class="role-fields">
+
+                    <h3>Licensed Blood Bank Information (NBTC / CDSCO)</h3>
+
+                    <label>Blood Bank Location (Auto-Fill Address & GPS)</label>
+                    <button
+                        type="button"
+                        id="bbLocationButton"
+                        class="location-btn"
+                    >
+                        📍 Use Current Blood Bank Location
+                    </button>
+
+                    <p id="bbLocationStatus" class="location-status">
+                        Blood Bank GPS location is required for nearby stock & shortage alerts.
+                    </p>
+
+                    <input type="hidden" id="bb_latitude">
+                    <input type="hidden" id="bb_longitude">
+
+                    <label for="blood_bank_name">Blood Bank Name</label>
+                    <input
+                        type="text"
+                        id="blood_bank_name"
+                        placeholder="e.g., Indian Red Cross Society Blood Centre"
+                    >
+
+                    <label for="sector_type">Blood Bank Category (NBTC Sector)</label>
+                    <select id="sector_type">
+                        <option value="Government">Government Blood Centre (Subsidized Cap)</option>
+                        <option value="Charitable_Trust">Charitable / Red Cross Trust</option>
+                        <option value="Private">Private / Hospital Licensed Blood Bank</option>
+                    </select>
+
+                    <div class="checkbox-row">
+                        <input type="checkbox" id="is_rbtc" value="1">
+                        <label for="is_rbtc" style="margin:0;">Designated 24×7 Regional Blood Transfusion Centre (RBTC Hub)</label>
+                    </div>
+
+                    <label for="bb_license_number">CDSCO / SBTC License Number</label>
+                    <input
+                        type="text"
+                        id="bb_license_number"
+                        placeholder="Enter valid Drugs & Cosmetics blood bank license number"
+                    >
+
+                    <label for="bb_address">Complete Address</label>
+                    <textarea
+                        id="bb_address"
+                        placeholder="Enter blood bank street address"
+                        rows="2"
+                    ></textarea>
+
+                    <label for="bb_state">State</label>
+                    <input type="text" id="bb_state" placeholder="Enter state">
+
+                    <label for="bb_city">City</label>
+                    <input type="text" id="bb_city" placeholder="Enter city">
+
+                    <label for="bb_area">Area / Locality</label>
+                    <input type="text" id="bb_area" placeholder="Enter area or locality">
+
+                    <label for="bb_contact_number">24×7 Blood Bank Desk Number</label>
+                    <input
+                        type="tel"
+                        id="bb_contact_number"
+                        placeholder="Enter blood bank helpline number"
+                    >
+
+                    <label for="counsellor_phone">Medical Counsellor Phone (NBTC TTI Recall Desk)</label>
+                    <input
+                        type="tel"
+                        id="counsellor_phone"
+                        placeholder="Confidential donor counselling contact number"
+                    >
+
+                    <p style="font-size: 13px; color: #555;">
+                        All Blood Banks require Admin license verification before publishing shelf stock or supervising NGO camps.
+                    </p>
+
+                </div>
+
+
+                <!-- NGO DETAILS -->
+
+                <div id="ngoFields" class="role-fields">
+
+                    <h3>NGO / Voluntary Organization Information</h3>
+
+                    <label for="ngo_name">NGO / Organization Name</label>
+                    <input
+                        type="text"
+                        id="ngo_name"
+                        placeholder="Enter registered NGO name"
+                    >
+
+                    <label for="registration_number">NGO Darpan / Society Registration Number</label>
+                    <input
+                        type="text"
+                        id="registration_number"
+                        placeholder="Enter official registration ID"
+                    >
+
+                    <label for="ngo_state">State</label>
+                    <input type="text" id="ngo_state" placeholder="Enter state">
+
+                    <label for="ngo_city">City</label>
+                    <input type="text" id="ngo_city" placeholder="Enter city">
+
+                    <label for="ngo_contact_number">NGO Coordinator Contact Number</label>
+                    <input
+                        type="tel"
+                        id="ngo_contact_number"
+                        placeholder="Enter NGO contact number"
+                    >
+
+                    <p style="font-size: 13px; color: #555;">
+                        NGOs require Admin verification and must partner with an approved Blood Bank for every donation camp.
+                    </p>
+
+                </div>
+
+
+                <button type="submit" class="primary-btn" id="registerButton">
+                    Create Account
+                </button>
+
+                <p id="registerMessage"></p>
+
+            </form>
+
+            <p class="login-link">
+                Already have an account?
+                <a href="login.html">Login</a>
+            </p>
+
+        </section>
+    </main>
+
+    <script src="../js/locationHelper.js"></script>
+    <script>
+        const roleSelect = document.getElementById('role');
+        const hospitalFields = document.getElementById('hospitalFields');
+        const bloodBankFields = document.getElementById('bloodBankFields');
+        const ngoFields = document.getElementById('ngoFields');
+        const registerForm = document.getElementById('registerForm');
+
+        const hospitalRequiredIds = [
+            'hospital_name',
+            'hospital_address',
+            'state',
+            'city',
+            'hospital_latitude',
+            'hospital_longitude',
+            'hospital_contact_number'
+        ];
+
+        const bloodBankRequiredIds = [
+            'blood_bank_name',
+            'sector_type',
+            'bb_license_number',
+            'bb_address',
+            'bb_state',
+            'bb_city',
+            'bb_area',
+            'bb_latitude',
+            'bb_longitude',
+            'bb_contact_number'
+        ];
+
+        const ngoRequiredIds = [
+            'ngo_name',
+            'registration_number',
+            'ngo_state',
+            'ngo_city',
+            'ngo_contact_number'
+        ];
+
+        function updateRoleFields() {
+            const role = roleSelect.value;
+
+            hospitalFields.style.display = role === 'hospital' ? 'block' : 'none';
+            bloodBankFields.style.display = role === 'blood_bank' ? 'block' : 'none';
+            ngoFields.style.display = role === 'ngo' ? 'block' : 'none';
+
+            hospitalRequiredIds.forEach(id => {
+                document.getElementById(id).required = (role === 'hospital');
+            });
+
+            bloodBankRequiredIds.forEach(id => {
+                document.getElementById(id).required = (role === 'blood_bank');
+            });
+
+            ngoRequiredIds.forEach(id => {
+                document.getElementById(id).required = (role === 'ngo');
+            });
+        }
+
+        roleSelect.addEventListener('change', updateRoleFields);
+
+        document.getElementById('hospitalLocationButton').addEventListener('click', () => {
+            captureFullLocation({
+                statusEl: document.getElementById('hospitalLocationStatus'),
+                latInput: document.getElementById('hospital_latitude'),
+                lonInput: document.getElementById('hospital_longitude'),
+                addressInput: document.getElementById('hospital_address'),
+                areaInput: document.getElementById('area'),
+                cityInput: document.getElementById('city'),
+                stateInput: document.getElementById('state'),
+                label: 'Hospital'
+            });
+        });
+
+        document.getElementById('bbLocationButton').addEventListener('click', () => {
+            captureFullLocation({
+                statusEl: document.getElementById('bbLocationStatus'),
+                latInput: document.getElementById('bb_latitude'),
+                lonInput: document.getElementById('bb_longitude'),
+                addressInput: document.getElementById('bb_address'),
+                areaInput: document.getElementById('bb_area'),
+                cityInput: document.getElementById('bb_city'),
+                stateInput: document.getElementById('bb_state'),
+                label: 'Blood Bank'
+            });
+        });
+
+        registerForm.addEventListener('submit', async function(event) {
+            event.preventDefault();
+
+            const message = document.getElementById('registerMessage');
+            const button = document.getElementById('registerButton');
+
+            message.textContent = '';
+
+            const payload = {
+                name: document.getElementById('name').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                phone: document.getElementById('phone').value.trim(),
+                password: document.getElementById('password').value,
+                role: roleSelect.value
+            };
+
+            if (payload.role === 'hospital') {
+                for (const id of hospitalRequiredIds) {
+                    if (!document.getElementById(id).value) {
+                        message.textContent = 'Please complete all required hospital details (including GPS location).';
+                        return;
+                    }
+                }
+                payload.hospital_name = document.getElementById('hospital_name').value.trim();
+                payload.hospital_address = document.getElementById('hospital_address').value.trim();
+                payload.state = document.getElementById('state').value.trim();
+                payload.city = document.getElementById('city').value.trim();
+                payload.area = document.getElementById('area').value.trim();
+                payload.latitude = Number(document.getElementById('hospital_latitude').value);
+                payload.longitude = Number(document.getElementById('hospital_longitude').value);
+                payload.contact_number = document.getElementById('hospital_contact_number').value.trim();
+                payload.facility_type = document.getElementById('facility_type').value;
+                payload.license_number = document.getElementById('hospital_license_number').value.trim();
+                payload.authorization_details = document.getElementById('authorization_details').value.trim();
+            }
+
+            if (payload.role === 'blood_bank') {
+                for (const id of bloodBankRequiredIds) {
+                    if (!document.getElementById(id).value) {
+                        message.textContent = 'Please complete all required Blood Bank details (including GPS location).';
+                        return;
+                    }
+                }
+                payload.blood_bank_name = document.getElementById('blood_bank_name').value.trim();
+                payload.sector_type = document.getElementById('sector_type').value;
+                payload.is_rbtc = document.getElementById('is_rbtc').checked ? 1 : 0;
+                payload.license_number = document.getElementById('bb_license_number').value.trim();
+                payload.address = document.getElementById('bb_address').value.trim();
+                payload.state = document.getElementById('bb_state').value.trim();
+                payload.city = document.getElementById('bb_city').value.trim();
+                payload.area = document.getElementById('bb_area').value.trim();
+                payload.latitude = Number(document.getElementById('bb_latitude').value);
+                payload.longitude = Number(document.getElementById('bb_longitude').value);
+                payload.contact_number = document.getElementById('bb_contact_number').value.trim();
+                payload.counsellor_phone = document.getElementById('counsellor_phone').value.trim() || payload.contact_number;
+            }
+
+            if (payload.role === 'ngo') {
+                for (const id of ngoRequiredIds) {
+                    if (!document.getElementById(id).value) {
+                        message.textContent = 'Please complete all required NGO details.';
+                        return;
+                    }
+                }
+                payload.ngo_name = document.getElementById('ngo_name').value.trim();
+                payload.registration_number = document.getElementById('registration_number').value.trim();
+                payload.state = document.getElementById('ngo_state').value.trim();
+                payload.city = document.getElementById('ngo_city').value.trim();
+                payload.contact_number = document.getElementById('ngo_contact_number').value.trim();
+            }
+
+            button.disabled = true;
+            button.textContent = 'Creating Account...';
+
+            try {
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.message || 'Registration failed');
+                }
+
+                if (['hospital', 'blood_bank', 'ngo'].includes(payload.role)) {
+                    message.textContent =
+                        'Registration successful! Your organization account is awaiting Admin verification.';
+                    registerForm.reset();
+                    updateRoleFields();
+                } else {
+                    message.textContent =
+                        'Registration successful! Redirecting to login...';
+
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 1500);
+                }
+
+            } catch (error) {
+                message.textContent = error.message;
+            } finally {
+                button.disabled = false;
+                button.textContent = 'Create Account';
+            }
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blood Bank & NBTC Screening Portal — Blood Connect</title>
+  <link rel="stylesheet" href="../css/dashboard.css" />
+  <style>
+    .bb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 1rem; margin: 1rem 0; }
+    .stock-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1rem; text-align: center; }
+    .stock-card.low-stock { border-color: #dc2626; background: #fef2f2; }
+    .sector-pill { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+    .sector-Government { background: #dbeafe; color: #1e40af; }
+    .sector-Charitable_Trust { background: #ccfbf1; color: #115e59; }
+    .sector-Private { background: #fef3c7; color: #92400e; }
+    .section-box { background: #fff; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+    table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; }
+    th, td { padding: 0.65rem; border-bottom: 1px solid #e2e8f0; text-align: left; font-size: 0.9rem; }
+    .btn-sm { padding: 6px 12px; font-size: 0.82rem; border-radius: 6px; border: none; cursor: pointer; font-weight: 600; }
+    .btn-ok { background: #16a34a; color: #fff; }
+    .btn-warn { background: #dc2626; color: #fff; }
+    .btn-blue { background: #2563eb; color: #fff; }
+  </style>
+</head>
+<body>
+  <nav class="navbar" style="display:flex;justify-content:space-between;align-items:center;padding:1rem 2rem;background:#b91c1c;color:#fff;">
+    <div style="font-weight:700;font-size:1.15rem;">🩸 Blood Connect — Blood Bank & NBTC Lab</div>
+    <button onclick="logout()" class="btn-sm" style="background:#fff;color:#b91c1c;">Logout</button>
+  </nav>
+
+  <main style="max-width: 1150px; margin: 2rem auto; padding: 0 1rem;">
+    <!-- Header & NBTC Fee Guidance -->
+    <div class="section-box">
+      <h2 id="bankName" style="margin:0;">Loading Blood Bank...</h2>
+      <div id="bankMeta" style="margin-top: 0.5rem;"></div>
+      <div id="feeGuidance" style="margin-top: 0.75rem; padding: 0.85rem; background: #f8fafc; border-left: 4px solid #b91c1c; border-radius: 6px; font-size: 0.88rem;"></div>
+    </div>
+
+    <!-- 1. TTI-Cleared Shelf Inventory & Reverse Shortage Alert -->
+    <div class="section-box">
+      <h3>1. TTI-Cleared Shelf Inventory (Available for Hospitals)</h3>
+      <p style="font-size: 0.85rem; color: #64748b;">
+        Only units that pass all 5 mandatory NBTC TTI tests (HIV 1/2, HBsAg, Anti-HCV, Syphilis, Malaria) increment here.
+        Auto-replenishment alerts fire automatically when stock drops below threshold; use <strong>Manual Alert</strong> as backup.
+      </p>
+      <div class="bb-grid" id="inventoryGrid"></div>
+    </div>
+
+    <!-- 2. Emergency Stock Escalations -->
+    <div class="section-box">
+      <h3>2. Emergency Hospital / Requester Stock Escalations</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Esc #</th>
+            <th>Patient / Request</th>
+            <th>Group</th>
+            <th>Units</th>
+            <th>Urgency</th>
+            <th>NBTC Fee Category</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="escalationsBody"></tbody>
+      </table>
+    </div>
+
+    <!-- 3. Mandatory NBTC Quarantine & TTI Screening Queue -->
+    <div class="section-box">
+      <h3>3. Mandatory NBTC Quarantine & 5-TTI Screening Log</h3>
+      <form id="quarantineForm" style="display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1rem;">
+        <input type="number" id="qDonorId" placeholder="Donor ID" required style="padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px;" />
+        <select id="qBloodGroup" required style="padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px;">
+          <option value="O+">O+</option><option value="O-">O-</option>
+          <option value="A+">A+</option><option value="A-">A-</option>
+          <option value="B+">B+</option><option value="B-">B-</option>
+          <option value="AB+">AB+</option><option value="AB-">AB-</option>
+        </select>
+        <select id="qSourceType" style="padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px;">
+          <option value="Voluntary_WalkIn">Voluntary Walk-In</option>
+          <option value="Camp_Drive">NGO Camp Drive</option>
+          <option value="Emergency_Request">Emergency Request</option>
+        </select>
+        <button type="submit" class="btn-sm btn-blue">+ Log Unit in Quarantine</button>
+      </form>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Unit #</th>
+            <th>Donor</th>
+            <th>Group</th>
+            <th>Source</th>
+            <th>Quarantine Status</th>
+            <th>Recall / Hospital Referral</th>
+            <th>Lab Screening Action</th>
+          </tr>
+        </thead>
+        <tbody id="screeningBody"></tbody>
+      </table>
+    </div>
+
+    <!-- 4. NGO Camp Medical Supervision Requests -->
+    <div class="section-box">
+      <h3>4. NGO Voluntary Blood Donation Camp Partnerships</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Camp Title</th>
+            <th>Organizing NGO</th>
+            <th>Date & Venue</th>
+            <th>Target Groups</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="campsBody"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script>
+    const token = localStorage.getItem('token');
+    if (!token) window.location.href = 'login.html';
+
+    function logout() {
+      localStorage.clear();
+      window.location.href = 'login.html';
+    }
+
+    async function loadDashboard() {
+      const res = await fetch('/api/blood-banks/dashboard', {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const data = await res.json();
+      if (!data.success) return alert(data.message);
+
+      const bb = data.blood_bank;
+      document.getElementById('bankName').textContent = `${bb.blood_bank_name} ${bb.is_rbtc ? '⭐ (24×7 RBTC Hub)' : ''}`;
+      document.getElementById('bankMeta').innerHTML = `
+        <span class="sector-pill sector-${bb.sector_type}">${bb.fee_guidance.sector_badge}</span>
+        <span style="margin-left: 10px;">CDSCO License: <strong>${bb.license_number}</strong> | Admin Verification: <strong>${bb.verification_status}</strong></span>
+      `;
+      document.getElementById('feeGuidance').innerHTML = `
+        <strong>NBTC Regulated Processing Caps:</strong> Whole Blood/PRBC: ${bb.fee_guidance.whole_blood_prbc_cap} | Platelets/Plasma: ${bb.fee_guidance.plasma_platelets_cap}<br/>
+        <strong>Mandatory Exemption:</strong> ${bb.fee_guidance.free_policy}
+      `;
+
+      document.getElementById('inventoryGrid').innerHTML = data.inventory.map(item => {
+        const isLow = item.units_available < item.min_threshold;
+        return `
+          <div class="stock-card ${isLow ? 'low-stock' : ''}">
+            <div style="font-size: 1.35rem; font-weight: 700; color: #b91c1c;">${item.blood_group}</div>
+            <div style="font-size: 1.5rem; margin: 6px 0;">${item.units_available} <span style="font-size: 0.8rem;">units</span></div>
+            ${isLow ? `
+              <div style="font-size: 0.72rem; color: #b91c1c; margin-bottom: 4px; font-weight: 600;">Auto-Alert Armed</div>
+              <button class="btn-sm btn-warn" onclick="triggerShortage('${item.blood_group}')">Manual Alert</button>
+            ` : '<span style="color:#16a34a;font-size:0.8rem;">Stock OK</span>'}
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('escalationsBody').innerHTML = data.escalations.length ? data.escalations.map(e => `
+        <tr>
+          <td>#${e.escalation_id}</td>
+          <td>${e.patient_name || 'Emergency Patient'} (Req #${e.request_id})</td>
+          <td><strong>${e.blood_group}</strong></td>
+          <td>${e.units_requested}</td>
+          <td>${e.emergency_level || e.urgency || 'Urgent'}</td>
+          <td>${e.is_exempt_free_category ? '✅ Free (Thalassemia/Hemophilia/BPL)' : 'Standard NBTC Cap'}</td>
+          <td>${e.status}</td>
+          <td>
+            ${e.status === 'Pending' ? `
+              <button class="btn-sm btn-ok" onclick="updateEscalation(${e.escalation_id}, 'Reserved')">Reserve</button>
+              <button class="btn-sm btn-warn" onclick="updateEscalation(${e.escalation_id}, 'Rejected')">Reject</button>
+            ` : e.status === 'Reserved' ? `
+              <button class="btn-sm btn-blue" onclick="updateEscalation(${e.escalation_id}, 'Dispatched')">Mark Dispatched</button>
+            ` : '—'}
+          </td>
+        </tr>
+      `).join('') : '<tr><td colspan="8">No stock escalations yet.</td></tr>';
+
+      document.getElementById('screeningBody').innerHTML = data.screeningQueue.length ? data.screeningQueue.map(u => `
+        <tr>
+          <td>#${u.unit_id}</td>
+          <td>${u.donor_name} (${u.donor_phone})</td>
+          <td><strong>${u.blood_group}</strong></td>
+          <td>${u.source_type}</td>
+          <td>${u.quarantine_status}</td>
+          <td>${u.recall_status} ${u.referral_center ? `(${u.referral_center})` : ''}</td>
+          <td>
+            ${u.quarantine_status === 'Quarantined_TTI_Pending' ? `
+              <button class="btn-sm btn-ok" onclick="submitScreening(${u.unit_id}, 'Cleared_Available')">TTI Passed</button>
+              <button class="btn-sm btn-warn" onclick="markReactive(${u.unit_id})">TTI Reactive</button>
+            ` : u.recall_status === 'Confidential_Notice_Sent' ? `
+              <button class="btn-sm btn-blue" onclick="completeFollowUp(${u.unit_id})">Log Counselling Done</button>
+            ` : 'Finalized'}
+          </td>
+        </tr>
+      `).join('') : '<tr><td colspan="7">No units in quarantine log.</td></tr>';
+
+      document.getElementById('campsBody').innerHTML = data.camps.length ? data.camps.map(c => `
+        <tr>
+          <td>${c.camp_title}</td>
+          <td>${c.ngo_name} (${c.registration_number})</td>
+          <td>${String(c.camp_date).split('T')[0]} — ${c.venue_address}</td>
+          <td>${c.target_blood_groups}</td>
+          <td>${c.partnership_status}</td>
+          <td>
+            ${c.partnership_status === 'Pending_Bank_Approval' ? `
+              <button class="btn-sm btn-ok" onclick="updateCamp(${c.camp_id}, 'Approved')">Approve & Mobilize</button>
+              <button class="btn-sm btn-warn" onclick="updateCamp(${c.camp_id}, 'Cancelled')">Decline</button>
+            ` : '—'}
+          </td>
+        </tr>
+      `).join('') : '<tr><td colspan="6">No NGO camp partnership requests yet.</td></tr>';
+    }
+
+    document.getElementById('quarantineForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await fetch('/api/blood-banks/quarantine', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          donor_id: document.getElementById('qDonorId').value,
+          blood_group: document.getElementById('qBloodGroup').value,
+          source_type: document.getElementById('qSourceType').value
+        })
+      });
+      const data = await res.json();
+      alert(data.message);
+      loadDashboard();
+    });
+
+    async function triggerShortage(blood_group) {
+      const res = await fetch('/api/blood-banks/shortage-alert', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ blood_group })
+      });
+      const data = await res.json();
+      alert(data.message);
+    }
+
+    async function updateEscalation(id, status) {
+      const res = await fetch(`/api/blood-banks/escalations/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ status })
+      });
+      const data = await res.json();
+      alert(data.message);
+      loadDashboard();
+    }
+
+    async function submitScreening(unit_id, outcome, reactive_marker = 'None', referral_center = '') {
+      const res = await fetch(`/api/blood-banks/screening/${unit_id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ outcome, reactive_marker, referral_center })
+      });
+      const data = await res.json();
+      alert(data.message);
+      loadDashboard();
+    }
+
+    function markReactive(unit_id) {
+      const marker = prompt('Enter reactive marker (HIV_1_2, HBsAg, Anti_HCV, Syphilis, Malaria):', 'HBsAg');
+      if (!marker) return;
+      const center = prompt('Enter hospital/ICTC/NVHCP referral center name:', 'District Hospital ICTC / NVHCP Clinic');
+      submitScreening(unit_id, 'Discarded_Reactive', marker, center);
+    }
+
+    async function completeFollowUp(unit_id) {
+      const center = prompt('Confirm hospital/clinic referral location:', 'Government General Hospital');
+      const res = await fetch(`/api/blood-banks/recall-followup/${unit_id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ referral_center: center })
+      });
+      const data = await res.json();
+      alert(data.message);
+      loadDashboard();
+    }
+
+    async function updateCamp(camp_id, action) {
+      const res = await fetch(`/api/ngos/camps/${camp_id}/partnership`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ action })
+      });
+      const data = await res.json();
+      alert(data.message);
+      loadDashboard();
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>

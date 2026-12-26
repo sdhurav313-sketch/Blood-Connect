@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard | Blood Connect</title>
+
+    <link rel="stylesheet" href="../css/dashboard.css">
+
+    <style>
+        .portal {
+            max-width: 1200px;
+            margin: 35px auto;
+            padding: 24px;
+        }
+
+        .portal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .portal-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 24px 0;
+        }
+
+        .portal-nav a,
+        .portal-nav button {
+            display: inline-block;
+            padding: 12px 16px;
+            background: #c62828;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 18px;
+            margin-top: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .stat-card h3 {
+            margin-top: 0;
+            font-size: 15px;
+        }
+
+        .stat-card p {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 0;
+        }
+
+        .hospital-section {
+            margin-top: 40px;
+        }
+
+        .hospital-card {
+            background: white;
+            padding: 20px;
+            margin: 18px 0;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+            overflow-wrap: anywhere;
+        }
+
+        .hospital-card h3 {
+            color: #c62828;
+            margin-top: 0;
+        }
+
+        .hospital-card p {
+            margin: 8px 0;
+        }
+
+        .hospital-status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 5px;
+            background: #fff3cd;
+            color: #856404;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .hospital-status.approved {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .hospital-status.rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .sector-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 8px;
+            background: #e3f2fd;
+            color: #0d47a1;
+        }
+
+        .hospital-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .hospital-actions button {
+            padding: 9px 15px;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .approve-btn {
+            background: #218838;
+        }
+
+        .reject-btn {
+            background: #c62828;
+        }
+
+        .toggle-btn {
+            background: #455a64;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #statusMessage,
+        #hospitalMessage,
+        #governanceMessage {
+            margin-top: 18px;
+            font-weight: 600;
+        }
+
+        .section-note {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .audit-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+            margin-top: 15px;
+        }
+
+        .audit-table th,
+        .audit-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        .audit-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="portal">
+
+    <header class="portal-header">
+        <div>
+            <h1>Blood Connect</h1>
+            <p>Administrator & NBTC Governance Dashboard</p>
+        </div>
+
+        <p id="welcomeMessage">Welcome, Admin</p>
+    </header>
+
+    <nav class="portal-nav" aria-label="Admin navigation">
+        <a href="edit-account.html">Edit Account</a>
+        <button type="button" id="logoutButton">Log Out</button>
+    </nav>
+
+
+    <!-- SYSTEM STATISTICS -->
+
+    <section>
+        <h2>System Overview</h2>
+
+        <div class="stats-grid">
+
+            <article class="stat-card">
+                <h3>Total Users</h3>
+                <p id="totalUsers">—</p>
+            </article>
+
+            <article class="stat-card">
+                <h3>Total Donors</h3>
+                <p id="totalDonors">—</p>
+            </article>
+
+            <article class="stat-card">
+                <h3>Total Blood Requests</h3>
+                <p id="totalRequests">—</p>
+            </article>
+
+            <article class="stat-card">
+                <h3>Open Requests</h3>
+                <p id="openRequests">—</p>
+            </article>
+
+            <article class="stat-card">
+                <h3>Total Hospitals</h3>
+                <p id="totalHospitals">—</p>
+            </article>
+
+            <article class="stat-card">
+                <h3>Pending Hospitals</h3>
+                <p id="pendingHospitals">—</p>
+            </article>
+
+            <article class="stat-card">
+                <h3>Blood Banks (Pending)</h3>
+                <p id="bloodBankStats">—</p>
+            </article>
+
+            <article class="stat-card">
+                <h3>Verified NGOs (Pending)</h3>
+                <p id="ngoStats">—</p>
+            </article>
+
+            <article class="stat-card">
+                <h3>Approved Camps</h3>
+                <p id="activeCamps">—</p>
+            </article>
+
+            <article class="stat-card">
+                <h3>Pending TTI Recalls</h3>
+                <p id="pendingTtiRecalls">—</p>
+            </article>
+
+        </div>
+
+        <p id="statusMessage" role="status"></p>
+    </section>
+
+
+    <!-- HOSPITAL VERIFICATION -->
+
+    <section class="hospital-section">
+
+        <h2>Hospital Verification</h2>
+
+        <p class="section-note">
+            Review hospital registration information and verify
+            participating hospitals before allowing them to use
+            Blood Connect hospital services.
+        </p>
+
+        <p id="hospitalMessage" role="status" aria-live="polite"></p>
+
+        <div id="hospitalList">
+            Loading hospitals...
+        </div>
+
+    </section>
+
+
+    <!-- BLOOD BANK VERIFICATION (NBTC / CDSCO) -->
+
+    <section class="hospital-section">
+
+        <h2>Licensed Blood Bank Verification (NBTC / CDSCO)</h2>
+
+        <p class="section-note">
+            Verify CDSCO blood bank licenses and review NBTC sector classification
+            (Government, Charitable Trust, or Private) and 24×7 RBTC Hub status.
+        </p>
+
+        <p id="governanceMessage" role="status" aria-live="polite"></p>
+
+        <div id="bloodBankList">
+            Loading blood banks...
+        </div>
+
+    </section>
+
+
+    <!-- NGO VERIFICATION -->
+
+    <section class="hospital-section">
+
+        <h2>NGO Partner Verification</h2>
+
+        <p class="section-note">
+            Verify NGO Darpan / Society registration credentials before allowing
+            community organizations to propose partnered blood donation camps.
+        </p>
+
+        <div id="ngoList">
+            Loading NGOs...
+        </div>
+
+    </section>
+
+
+    <!-- COLLABORATIVE BLOOD DONATION CAMPS -->
+
+    <section class="hospital-section">
+
+        <h2>Collaborative Blood Donation Camps</h2>
+
+        <p class="section-note">
+            Monitors all NGO-organized donation camps and their mandatory licensed Blood Bank medical partners.
+        </p>
+
+        <table class="audit-table">
+            <thead>
+                <tr>
+                    <th>Camp Title</th>
+                    <th>Organizing NGO</th>
+                    <th>Partner Blood Bank (Sector)</th>
+                    <th>Camp Date</th>
+                    <th>Venue</th>
+                    <th>Partnership Status</th>
+                </tr>
+            </thead>
+            <tbody id="adminCampsBody">
+                <tr><td colspan="6">Loading camps...</td></tr>
+            </tbody>
+        </table>
+
+    </section>
+
+
+    <!-- NBTC TTI REACTIVE RECALL & SAFETY LOCK AUDIT -->
+
+    <section class="hospital-section">
+
+        <h2>NBTC TTI Reactive Unit Disposal & Donor Recall Audit</h2>
+
+        <p class="section-note">
+            Per NBTC donor confidentiality guidelines, specific reactive disease markers remain restricted to the screening Blood Bank Medical Officer. Admin audits bio-medical bag disposal, donor profile safety locks, and hospital counselling referral completion.
+        </p>
+
+        <table class="audit-table">
+            <thead>
+                <tr>
+                    <th>Unit #</th>
+                    <th>Donor (Safety Lock)</th>
+                    <th>Blood Group</th>
+                    <th>Screening Blood Bank</th>
+                    <th>Bag Disposal</th>
+                    <th>Counselling & Hospital Referral</th>
+                </tr>
+            </thead>
+            <tbody id="adminTtiAuditBody">
+                <tr><td colspan="6">Loading TTI recall audit log...</td></tr>
+            </tbody>
+        </table>
+
+    </section>
+
+</main>
+
+
+<script>
+
+const API_BASE = '/api/admin';
+
+let authToken = null;
+
+
+// ========================================
+// HTML ESCAPING
+// ========================================
+
+function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+    })[char]);
+}
+
+
+// ========================================
+// AUTHENTICATION
+// ========================================
+
+function initializeAdmin() {
+
+    const storedUser = localStorage.getItem('user');
+    authToken = localStorage.getItem('token');
+
+    if (!storedUser || !authToken) {
+        window.location.href = 'login.html';
+        return false;
+    }
+
+    let user;
+
+    try {
+        user = JSON.parse(storedUser);
+    } catch (error) {
+        logout();
+        return false;
+    }
+
+    if (user.role !== 'admin') {
+        if (user.role === 'donor') {
+            window.location.href = 'donor.html';
+        } else if (user.role === 'hospital') {
+            window.location.href = 'hospital.html';
+        } else if (user.role === 'blood_bank') {
+            window.location.href = 'blood-bank.html';
+        } else if (user.role === 'ngo') {
+            window.location.href = 'ngo.html';
+        } else {
+            window.location.href = 'requester.html';
+        }
+
+        return false;
+    }
+
+    document.getElementById('welcomeMessage').textContent =
+        `Welcome, ${user.name || 'Admin'}`;
+
+    return true;
+}
+
+
+// ========================================
+// AUTHENTICATED API REQUEST
+// ========================================
+
+async function adminFetch(url, options = {}) {
+
+    const response = await fetch(url, {
+        ...options,
+        headers: {
+            ...options.headers,
+            'Authorization': `Bearer ${authToken}`,
+            'Content-Type': 'application/json'
+        }
+    });
+
+    const data = await response.json();
+
+    if (response.status === 401) {
+        logout();
+        throw new Error('Session expired. Please log in again.');
+    }
+
+    if (!response.ok) {
+        throw new Error(data.message || 'Request failed.');
+    }
+
+    return data;
+}
+
+
+// ========================================
+// DASHBOARD STATISTICS
+// ========================================
+
+async function loadDashboardStats() {
+
+    const status = document.getElementById('statusMessage');
+
+    status.textContent = 'Loading dashboard statistics...';
+
+    try {
+
+        const data = await adminFetch(`${API_BASE}/stats`);
+
+        const stats = data.stats || {};
+
+        document.getElementById('totalUsers').textContent =
+            stats.total_users ?? 0;
+
+        document.getElementById('totalDonors').textContent =
+            stats.total_donors ?? 0;
+
+        document.getElementById('totalRequests').textContent =
+            stats.total_requests ?? 0;
+
+        document.getElementById('openRequests').textContent =
+            stats.open_requests ?? 0;
+
+        document.getElementById('totalHospitals').textContent =
+            stats.total_hospitals ?? 0;
+
+        document.getElementById('pendingHospitals').textContent =
+            stats.pending_hospitals ?? 0;
+
+        document.getElementById('bloodBankStats').textContent =
+            `${stats.total_blood_banks ?? 0} (${stats.pending_blood_banks ?? 0})`;
+
+        document.getElementById('ngoStats').textContent =
+            `${stats.total_ngos ?? 0} (${stats.pending_ngos ?? 0})`;
+
+        document.getElementById('activeCamps').textContent =
+            stats.active_camps ?? 0;
+
+        document.getElementById('pendingTtiRecalls').textContent =
+            stats.pending_tti_recalls ?? 0;
+
+        status.textContent = '';
+
+    } catch (error) {
+
+        console.error('Statistics error:', error);
+        status.textContent = error.message;
+
+    }
+}
+
+
+// ========================================
+// LOAD ALL HOSPITALS
+// ========================================
+
+async function loadHospitals() {
+
+    const container = document.getElementById('hospitalList');
+
+    container.textContent = 'Loading hospitals...';
+
+    try {
+
+        const data = await adminFetch(`${API_BASE}/hospitals`);
+
+        const hospitals = data.hospitals || [];
+
+        if (hospitals.length === 0) {
+            container.textContent = 'No hospitals registered yet.';
+            return;
+        }
+
+        container.innerHTML = hospitals.map(hospital => {
+
+            const status = hospital.verification_status;
+
+            const statusClass =
+                status === 'Approved' ? 'approved' :
+                status === 'Rejected' ? 'rejected' : '';
+
+            let actionButtons = '';
+
+            if (status === 'Pending') {
+
+                actionButtons = `
+                    <button
+                        class="approve-btn"
+                        onclick="approveHospital(${Number(hospital.hospital_id)})">
+                        Approve
+                    </button>
+
+                    <button
+                        class="reject-btn"
+                        onclick="rejectHospital(${Number(hospital.hospital_id)})">
+                        Reject
+                    </button>
+                `;
+
+            } else if (status === 'Approved') {
+
+                actionButtons = `
+                    <button
+                        class="toggle-btn"
+                        onclick="toggleHospitalStatus(
+                            ${Number(hospital.hospital_id)},
+                            ${Number(hospital.is_active) === 1 ? 'false' : 'true'}
+                        )">
+                        ${Number(hospital.is_active) === 1
+                            ? 'Deactivate'
+                            : 'Activate'}
+                    </button>
+                `;
+
+            }
+
+            return `
+
+                <article class="hospital-card">
+
+                    <h3>${escapeHTML(hospital.hospital_name)}</h3>
+
+                    <p>
+                        <strong>Hospital ID:</strong>
+                        ${escapeHTML(hospital.hospital_id)}
+                    </p>
+
+                    <p>
+                        <strong>Account Name:</strong>
+                        ${escapeHTML(hospital.account_name)}
+                    </p>
+
+                    <p>
+                        <strong>Email:</strong>
+                        ${escapeHTML(hospital.account_email)}
+                    </p>
+
+                    <p>
+                        <strong>Phone:</strong>
+                        ${escapeHTML(hospital.account_phone)}
+                    </p>
+
+                    <p>
+                        <strong>Address:</strong>
+                        ${escapeHTML(hospital.hospital_address)}
+                    </p>
+
+                    <p>
+                        <strong>City:</strong>
+                        ${escapeHTML(hospital.city)}, ${escapeHTML(hospital.state)}
+                    </p>
+
+                    <p>
+                        <strong>Hospital Contact:</strong>
+                        ${escapeHTML(hospital.contact_number)}
+                    </p>
+
+                    <p>
+                        <strong>Facility Type:</strong>
+                        ${escapeHTML(hospital.facility_type || 'Not provided')}
+                    </p>
+
+                    <p>
+                        <strong>Licence / Approval Number:</strong>
+                        ${escapeHTML(hospital.license_number || 'Not provided')}
+                    </p>
+
+                    <p>
+                        <strong>Verification:</strong>
+                        <span class="hospital-status ${statusClass}">
+                            ${escapeHTML(status)}
+                        </span>
+                    </p>
+
+                    <p>
+                        <strong>Participation:</strong>
+                        ${Number(hospital.is_active) === 1 ? 'Active' : 'Inactive'}
+                    </p>
+
+                    <div class="hospital-actions">
+                        ${actionButtons}
+                    </div>
+
+                </article>
+
+            `;
+
+        }).join('');
+
+    } catch (error) {
+
+        console.error('Hospital loading error:', error);
+
+        container.textContent = error.message;
+
+    }
+}
+
+
+// ========================================
+// LOAD NBTC ECOSYSTEM GOVERNANCE
+// (Blood Banks, NGOs, Camps, TTI Recall Log)
+// ========================================
+
+async function loadEcosystemGovernance() {
+    const bbContainer = document.getElementById('bloodBankList');
+    const ngoContainer = document.getElementById('ngoList');
+    const campsBody = document.getElementById('adminCampsBody');
+    const ttiBody = document.getElementById('adminTtiAuditBody');
+
+    try {
+        const data = await adminFetch(`${API_BASE}/ecosystem-governance`);
+
+        // 1. Blood Banks
+        const bloodBanks = data.bloodBanks || [];
+        bbContainer.innerHTML = bloodBanks.length ? bloodBanks.map(bb => {
+            const statusClass =
+                bb.verification_status === 'Approved' ? 'approved' :
+                bb.verification_status === 'Rejected' ? 'rejected' : '';
+
+            return `
+                <article class="hospital-card">
+                    <h3>
+                        ${escapeHTML(bb.blood_bank_name)}
+                        <span class="sector-badge">${escapeHTML(bb.sector_type)}</span>
+                        ${Number(bb.is_rbtc) === 1 ? '<span class="sector-badge" style="background:#fff3cd;color:#856404;">⭐ 24×7 RBTC Hub</span>' : ''}
+                    </h3>
+                    <p><strong>CDSCO License:</strong> ${escapeHTML(bb.license_number)}</p>
+                    <p><strong>Email / Contact:</strong> ${escapeHTML(bb.email)} | ${escapeHTML(bb.contact_number)}</p>
+                    <p><strong>Location:</strong> ${escapeHTML(bb.address)}, ${escapeHTML(bb.area)}, ${escapeHTML(bb.city)}, ${escapeHTML(bb.state)}</p>
+                    <p><strong>TTI-Cleared Shelf Stock:</strong> ${Number(bb.total_cleared_units || 0)} unit(s)</p>
+                    <p>
+                        <strong>Verification:</strong>
+                        <span class="hospital-status ${statusClass}">${escapeHTML(bb.verification_status)}</span>
+                    </p>
+                    <div class="hospital-actions">
+                        ${bb.verification_status !== 'Approved' ? `
+                            <button class="approve-btn" onclick="verifyBloodBank(${Number(bb.blood_bank_id)}, 'Approved')">Approve License</button>
+                        ` : ''}
+                        ${bb.verification_status !== 'Rejected' ? `
+                            <button class="reject-btn" onclick="verifyBloodBank(${Number(bb.blood_bank_id)}, 'Rejected')">Reject / Suspend</button>
+                        ` : ''}
+                    </div>
+                </article>
+            `;
+        }).join('') : '<p>No Blood Banks registered yet.</p>';
+
+        // 2. NGOs
+        const ngos = data.ngos || [];
+        ngoContainer.innerHTML = ngos.length ? ngos.map(ngo => {
+            const statusClass =
+                ngo.verification_status === 'Approved' ? 'approved' :
+                ngo.verification_status === 'Rejected' ? 'rejected' : '';
+
+            return `
+                <article class="hospital-card">
+                    <h3>${escapeHTML(ngo.ngo_name)}</h3>
+                    <p><strong>NGO Registration ID:</strong> ${escapeHTML(ngo.registration_number)}</p>
+                    <p><strong>Email / Contact:</strong> ${escapeHTML(ngo.email)} | ${escapeHTML(ngo.contact_number)}</p>
+                    <p><strong>City / State:</strong> ${escapeHTML(ngo.city)}, ${escapeHTML(ngo.state)}</p>
+                    <p>
+                        <strong>Verification:</strong>
+                        <span class="hospital-status ${statusClass}">${escapeHTML(ngo.verification_status)}</span>
+                    </p>
+                    <div class="hospital-actions">
+                        ${ngo.verification_status !== 'Approved' ? `
+                            <button class="approve-btn" onclick="verifyNgo(${Number(ngo.ngo_id)}, 'Approved')">Approve NGO</button>
+                        ` : ''}
+                        ${ngo.verification_status !== 'Rejected' ? `
+                            <button class="reject-btn" onclick="verifyNgo(${Number(ngo.ngo_id)}, 'Rejected')">Reject NGO</button>
+                        ` : ''}
+                    </div>
+                </article>
+            `;
+        }).join('') : '<p>No NGOs registered yet.</p>';
+
+        // 3. Camps
+        const camps = data.camps || [];
+        campsBody.innerHTML = camps.length ? camps.map(c => `
+            <tr>
+                <td><strong>${escapeHTML(c.camp_title)}</strong></td>
+                <td>${escapeHTML(c.ngo_name)}</td>
+                <td>${escapeHTML(c.blood_bank_name)} (${escapeHTML(c.sector_type)})</td>
+                <td>${escapeHTML(String(c.camp_date).split('T')[0])}</td>
+                <td>${escapeHTML(c.venue_address)}, ${escapeHTML(c.city)}</td>
+                <td>${escapeHTML(c.partnership_status)}</td>
+            </tr>
+        `).join('') : '<tr><td colspan="6">No collaborative donation camps scheduled yet.</td></tr>';
+
+        // 4. TTI Recall Audit Log
+        const ttiAuditLog = data.ttiAuditLog || [];
+        ttiBody.innerHTML = ttiAuditLog.length ? ttiAuditLog.map(t => `
+            <tr>
+                <td>#${escapeHTML(t.unit_id)}</td>
+                <td>${escapeHTML(t.donor_name)} (${escapeHTML(t.donor_phone)}) — ${Number(t.tti_deferral) === 1 ? '🔒 Safety Locked' : 'Unlocked'}</td>
+                <td><strong>${escapeHTML(t.blood_group)}</strong></td>
+                <td>${escapeHTML(t.blood_bank_name)}</td>
+                <td>✅ ${escapeHTML(t.quarantine_status)}</td>
+                <td>${escapeHTML(t.recall_status)} (${escapeHTML(t.referral_center || 'Pending Referral')})</td>
+            </tr>
+        `).join('') : '<tr><td colspan="6">No reactive TTI units recorded.</td></tr>';
+
+    } catch (error) {
+        console.error('Governance load error:', error);
+        bbContainer.textContent = error.message;
+    }
+}
+
+async function verifyBloodBank(bloodBankId, verification_status) {
+    if (!confirm(`Mark this Blood Bank as ${verification_status}?`)) return;
+    try {
+        const data = await adminFetch(`${API_BASE}/blood-banks/${bloodBankId}/verify`, {
+            method: 'PUT',
+            body: JSON.stringify({ verification_status })
+        });
+        document.getElementById('governanceMessage').textContent = data.message;
+        await loadEcosystemGovernance();
+        await loadDashboardStats();
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+async function verifyNgo(ngoId, verification_status) {
+    if (!confirm(`Mark this NGO as ${verification_status}?`)) return;
+    try {
+        const data = await adminFetch(`${API_BASE}/ngos/${ngoId}/verify`, {
+            method: 'PUT',
+            body: JSON.stringify({ verification_status })
+        });
+        document.getElementById('governanceMessage').textContent = data.message;
+        await loadEcosystemGovernance();
+        await loadDashboardStats();
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+
+// ========================================
+// APPROVE / REJECT / TOGGLE HOSPITAL
+// ========================================
+
+async function approveHospital(hospitalId) {
+
+    if (!confirm('Are you sure you want to approve this hospital?')) {
+        return;
+    }
+
+    try {
+
+        const data = await adminFetch(
+            `${API_BASE}/hospitals/${hospitalId}/approve`,
+            { method: 'PUT' }
+        );
+
+        document.getElementById('hospitalMessage').textContent =
+            data.message;
+
+        await loadHospitals();
+        await loadDashboardStats();
+
+    } catch (error) {
+
+        alert(error.message);
+
+    }
+}
+
+async function rejectHospital(hospitalId) {
+
+    if (!confirm('Are you sure you want to reject this hospital?')) {
+        return;
+    }
+
+    try {
+
+        const data = await adminFetch(
+            `${API_BASE}/hospitals/${hospitalId}/reject`,
+            { method: 'PUT' }
+        );
+
+        document.getElementById('hospitalMessage').textContent =
+            data.message;
+
+        await loadHospitals();
+        await loadDashboardStats();
+
+    } catch (error) {
+
+        alert(error.message);
+
+    }
+}
+
+async function toggleHospitalStatus(hospitalId, isActive) {
+
+    const action = isActive ? 'activate' : 'deactivate';
+
+    if (!confirm(`Are you sure you want to ${action} this hospital?`)) {
+        return;
+    }
+
+    try {
+
+        const data = await adminFetch(
+            `${API_BASE}/hospitals/${hospitalId}/status`,
+            {
+                method: 'PUT',
+                body: JSON.stringify({
+                    is_active: isActive
+                })
+            }
+        );
+
+        document.getElementById('hospitalMessage').textContent =
+            data.message;
+
+        await loadHospitals();
+        await loadDashboardStats();
+
+    } catch (error) {
+
+        alert(error.message);
+
+    }
+}
+
+
+// ========================================
+// LOGOUT
+// ========================================
+
+function logout() {
+
+    localStorage.removeItem('user');
+    localStorage.removeItem('token');
+
+    window.location.href = 'login.html';
+
+}
+
+document.getElementById('logoutButton')
+    .addEventListener('click', logout);
+
+
+// ========================================
+// START DASHBOARD
+// ========================================
+
+async function initializeAdminDashboard() {
+
+    if (!initializeAdmin()) {
+        return;
+    }
+
+    await Promise.all([
+        loadDashboardStats(),
+        loadHospitals(),
+        loadEcosystemGovernance()
+    ]);
+
+}
+
+initializeAdminDashboard();
+
+</script>
+
+</body>
+</html>

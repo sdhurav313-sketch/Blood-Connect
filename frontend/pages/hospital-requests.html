@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Blood Requests | Blood Connect</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6f9;
+            color: #333;
+        }
+
+        header {
+            background: #b5121b;
+            color: white;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header h2 {
+            font-size: 22px;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        button, .back-btn {
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .back-btn {
+            background: white;
+            color: #b5121b;
+        }
+
+        .refresh-btn {
+            background: #8e1018;
+            color: white;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 30px auto;
+        }
+
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            margin-bottom: 8px;
+        }
+
+        .page-heading p {
+            color: #666;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 16px;
+            margin-bottom: 25px;
+        }
+
+        .summary {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+        }
+
+        .summary h3 {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .summary h1 {
+            color: #b5121b;
+            font-size: 28px;
+        }
+
+        .request-card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            margin-bottom: 22px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+        }
+
+        .request-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .request-header h2 {
+            color: #b5121b;
+            font-size: 19px;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .detail {
+            background: #f8f9fb;
+            padding: 12px;
+            border-radius: 7px;
+        }
+
+        .detail small {
+            display: block;
+            color: #777;
+            margin-bottom: 5px;
+        }
+
+        .detail strong {
+            font-size: 14px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+            background: #eee;
+        }
+
+        .status-open {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-progress {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .accepted {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .declined {
+            background: #e2e3e5;
+            color: #383d41;
+        }
+
+        .pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .emergency {
+            color: #b5121b;
+            font-weight: bold;
+        }
+
+        .donor-section {
+            border-top: 1px solid #eee;
+            padding-top: 18px;
+        }
+
+        .donor-section h3 {
+            margin-bottom: 12px;
+            color: #444;
+        }
+
+        .donor-counts {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .count {
+            padding: 8px 12px;
+            background: #f4f6f9;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .donor-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+        }
+
+        .donor-card {
+            border: 1px solid #eee;
+            padding: 14px;
+            border-radius: 8px;
+        }
+
+        .donor-card h4 {
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .donor-card p {
+            font-size: 13px;
+            color: #666;
+            margin: 5px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .donor-card .status {
+            margin-top: 8px;
+        }
+
+        .progress-section {
+            border-top: 1px solid #eee;
+            padding-top: 18px;
+            margin-top: 20px;
+        }
+
+        .progress-section h3 {
+            margin-bottom: 12px;
+        }
+
+        .progress-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .start-btn {
+            background: #b5121b;
+            color: white;
+        }
+
+        .complete-btn {
+            background: #287a45;
+            color: white;
+        }
+
+        .completed-message {
+            color: #287a45;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .helper-note {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .empty, .loading, .error {
+            padding: 35px 15px;
+            text-align: center;
+            color: #666;
+        }
+
+        .error {
+            color: #b5121b;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                width: 94%;
+            }
+
+            header {
+                padding: 16px 5%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>Blood Connect | Hospital Portal</h2>
+
+    <div class="header-buttons">
+        <a href="hospital.html" class="back-btn">Dashboard</a>
+        <button type="button" class="refresh-btn" id="refreshBtn">Refresh</button>
+    </div>
+</header>
+
+<main class="container">
+
+    <div class="page-heading">
+        <h1>Hospital Blood Requests</h1>
+        <p>View assigned blood requests and manage their progress.</p>
+    </div>
+
+    <section class="summary-grid">
+
+        <div class="summary">
+            <h3>Total Assigned Requests</h3>
+            <h1 id="totalRequests">0</h1>
+        </div>
+
+        <div class="summary">
+            <h3>Total Assigned Donors</h3>
+            <h1 id="totalDonors">0</h1>
+        </div>
+
+        <div class="summary">
+            <h3>Accepted Donors</h3>
+            <h1 id="acceptedDonors">0</h1>
+        </div>
+
+        <div class="summary">
+            <h3>Pending Donors</h3>
+            <h1 id="pendingDonors">0</h1>
+        </div>
+
+        <div class="summary">
+            <h3>Declined Donors</h3>
+            <h1 id="declinedDonors">0</h1>
+        </div>
+
+    </section>
+
+    <div id="loadingMessage" class="loading">
+        Loading blood requests...
+    </div>
+
+    <div id="requestsContainer"></div>
+
+    <div id="emptyMessage" class="empty" style="display:none;">
+        <h3>No Blood Requests Found</h3>
+        <p>No blood requests have been assigned to your hospital yet.</p>
+    </div>
+
+</main>
+
+<footer>
+    Blood Connect - Connecting Donors, Hospitals and Those in Need.
+</footer>
+
+<script>
+
+    // ========================================
+    // AUTHENTICATION
+    // ========================================
+
+    function checkAuthentication() {
+
+        const token = localStorage.getItem('token');
+        const storedUser = localStorage.getItem('user');
+
+        if (!token || !storedUser) {
+            window.location.href = 'login.html';
+            return false;
+        }
+
+        try {
+            const user = JSON.parse(storedUser);
+
+            if (!user || user.role !== 'hospital') {
+                alert('Access denied. Please log in with a hospital account.');
+                window.location.href =
+                    user?.role === 'admin' ? 'admin.html' :
+                    user?.role === 'donor' ? 'donor.html' :
+                    user?.role === 'requester' ? 'requester.html' : 'login.html';
+                return false;
+            }
+
+        } catch (error) {
+
+            localStorage.removeItem('user');
+            localStorage.removeItem('token');
+
+            window.location.href = 'login.html';
+            return false;
+        }
+
+        return true;
+    }
+
+
+    // ========================================
+    // DATE FORMAT
+    // ========================================
+
+    function formatDate(value) {
+
+        if (!value) return 'Not specified';
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+            return 'Not specified';
+        }
+
+        return date.toLocaleDateString('en-IN');
+    }
+
+
+    // ========================================
+    // CREATE HTML ELEMENTS SAFELY
+    // ========================================
+
+    function makeElement(tag, className, text) {
+
+        const element = document.createElement(tag);
+
+        if (className) {
+            element.className = className;
+        }
+
+        if (text !== undefined && text !== null) {
+            element.textContent = text;
+        }
+
+        return element;
+    }
+
+
+    // ========================================
+    // ADD REQUEST DETAILS
+    // ========================================
+
+    function addDetail(parent, label, value) {
+
+        const detail = makeElement('div', 'detail');
+
+        detail.appendChild(
+            makeElement('small', '', label)
+        );
+
+        detail.appendChild(
+            makeElement('strong', '', value ?? '-')
+        );
+
+        parent.appendChild(detail);
+    }
+
+
+    // ========================================
+    // STATUS CSS
+    // ========================================
+
+    function getStatusClass(status) {
+
+        const value = String(status || '').toLowerCase();
+
+        if (value === 'open') return 'status-open';
+
+        if (value === 'in progress') {
+            return 'status-progress';
+        }
+
+        if (value === 'completed') {
+            return 'status-completed';
+        }
+
+        if (value === 'accepted') return 'accepted';
+
+        if (value === 'pending') return 'pending';
+
+        if (value === 'declined') return 'declined';
+
+        return '';
+    }
+
+
+    // ========================================
+    // UPDATE SUMMARY
+    // ========================================
+
+    function updateSummary(data, requests) {
+
+        document.getElementById('totalRequests').textContent =
+            data.total_requests ?? requests.length;
+
+        document.getElementById('totalDonors').textContent =
+            data.total_assigned_donors ?? 0;
+
+        document.getElementById('acceptedDonors').textContent =
+            data.accepted_donors ?? 0;
+
+        document.getElementById('pendingDonors').textContent =
+            data.pending_donors ?? 0;
+
+        document.getElementById('declinedDonors').textContent =
+            data.declined_donors ?? 0;
+    }
+
+
+    // ========================================
+    // RENDER DONOR DETAILS
+    // ========================================
+
+    function renderDonors(request) {
+
+        const section = makeElement('section', 'donor-section');
+
+        section.appendChild(
+            makeElement('h3', '', 'Assigned Donors')
+        );
+
+        const counts = makeElement('div', 'donor-counts');
+
+        const countValues = [
+            `Total: ${request.total_assigned_donors ?? (request.donors || []).length}`,
+            `Accepted: ${request.accepted_donors ?? 0}`,
+            `Pending: ${request.pending_donors ?? 0}`,
+            `Declined: ${request.declined_donors ?? 0}`
+        ];
+
+        countValues.forEach(value => {
+            counts.appendChild(
+                makeElement('span', 'count', value)
+            );
+        });
+
+        section.appendChild(counts);
+
+        const donorList = makeElement('div', 'donor-list');
+
+        const donors = request.donors || [];
+
+        if (donors.length === 0) {
+
+            donorList.appendChild(
+                makeElement(
+                    'p',
+                    'empty',
+                    'No donor details are available for this request.'
+                )
+            );
+
+        } else {
+
+            donors.forEach(donor => {
+
+                const card = makeElement('div', 'donor-card');
+
+                card.appendChild(
+                    makeElement(
+                        'h4',
+                        '',
+                        donor.donor_name || donor.name ||
+                        `Donor #${donor.donor_id}`
+                    )
+                );
+
+                card.appendChild(
+                    makeElement(
+                        'p',
+                        '',
+                        `Donor ID: ${donor.donor_id ?? '-'}`
+                    )
+                );
+
+                card.appendChild(
+                    makeElement(
+                        'p',
+                        '',
+                        `Blood Group: ${donor.blood_group || '-'}`
+                    )
+                );
+
+                card.appendChild(
+                    makeElement(
+                        'p',
+                        '',
+                        `Phone: ${donor.phone || 'Not provided'}`
+                    )
+                );
+
+                card.appendChild(
+                    makeElement(
+                        'p',
+                        '',
+                        `Email: ${donor.email || 'Not provided'}`
+                    )
+                );
+
+                card.appendChild(
+                    makeElement(
+                        'p',
+                        '',
+                        `Distance from hospital: ${
+                            donor.distance_km != null
+                                ? Number(donor.distance_km).toFixed(2) + ' km'
+                                : 'Not available'
+                        }`
+                    )
+                );
+
+                const status =
+                    donor.donor_response ||
+                    donor.response_status ||
+                    donor.request_status ||
+                    'Pending';
+
+                card.appendChild(
+                    makeElement(
+                        'span',
+                        `status ${getStatusClass(status)}`,
+                        status
+                    )
+                );
+
+                donorList.appendChild(card);
+            });
+        }
+
+        section.appendChild(donorList);
+
+        return section;
+    }
+
+
+    // ========================================
+    // UPDATE REQUEST STATUS
+    // ========================================
+
+    async function updateRequestStatus(requestId, newStatus, button) {
+
+        if (!checkAuthentication()) return;
+
+        const confirmed = confirm(
+            `Are you sure you want to change Request #${requestId} to ${newStatus}?`
+        );
+
+        if (!confirmed) return;
+
+        const token = localStorage.getItem('token');
+
+        button.disabled = true;
+        button.textContent = 'Updating...';
+
+        try {
+
+            const response = await fetch(
+                `/api/hospitals/requests/${encodeURIComponent(requestId)}/status`,
+                {
+                    method: 'PUT',
+
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+
+                    body: JSON.stringify({
+                        status: newStatus
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (response.status === 401) {
+
+                localStorage.removeItem('user');
+                localStorage.removeItem('token');
+
+                alert('Session expired. Please log in again.');
+
+                window.location.href = 'login.html';
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error(
+                    data.message || 'Unable to update request status.'
+                );
+            }
+
+            alert(data.message || 'Request status updated successfully.');
+
+            await loadRequests();
+
+        } catch (error) {
+
+            console.error('Status update error:', error);
+
+            alert(error.message);
+
+            button.disabled = false;
+
+            button.textContent =
+                newStatus === 'In Progress'
+                    ? 'Start Progress'
+                    : 'Mark Completed';
+        }
+    }
+
+
+    // ========================================
+    // RENDER REQUEST PROGRESS CONTROLS
+    // ========================================
+
+    function renderProgressControls(request) {
+
+        const section = makeElement('section', 'progress-section');
+
+        section.appendChild(
+            makeElement('h3', '', 'Request Progress Management')
+        );
+
+        const buttons = makeElement('div', 'progress-buttons');
+
+        const status = request.request_status;
+        const acceptedCount = Number(request.accepted_donors) || 0;
+
+        if (status === 'Open') {
+
+            const startButton = makeElement(
+                'button',
+                'start-btn',
+                'Start Progress'
+            );
+            startButton.type = 'button';
+
+            startButton.addEventListener('click', () => {
+                updateRequestStatus(
+                    request.request_id,
+                    'In Progress',
+                    startButton
+                );
+            });
+
+            buttons.appendChild(startButton);
+
+        } else if (status === 'In Progress') {
+
+            const completedButton = makeElement(
+                'button',
+                'complete-btn',
+                'Mark Completed'
+            );
+            completedButton.type = 'button';
+
+            if (acceptedCount < 1) {
+                completedButton.disabled = true;
+
+                buttons.appendChild(completedButton);
+
+                buttons.appendChild(
+                    makeElement(
+                        'span',
+                        'helper-note',
+                        'At least one donor must accept before marking Completed.'
+                    )
+                );
+            } else {
+                completedButton.addEventListener('click', () => {
+                    updateRequestStatus(
+                        request.request_id,
+                        'Completed',
+                        completedButton
+                    );
+                });
+
+                buttons.appendChild(completedButton);
+            }
+
+        } else if (status === 'Completed') {
+
+            buttons.appendChild(
+                makeElement(
+                    'p',
+                    'completed-message',
+                    'This request has been marked as completed.'
+                )
+            );
+
+        } else {
+
+            buttons.appendChild(
+                makeElement(
+                    'p',
+                    '',
+                    'No progress action is available for this status.'
+                )
+            );
+        }
+
+        section.appendChild(buttons);
+
+        return section;
+    }
+
+
+    // ========================================
+    // RENDER COMPLETE REQUEST CARD
+    // ========================================
+
+    function renderRequest(request) {
+
+        const card = makeElement('article', 'request-card');
+
+        const header = makeElement('div', 'request-header');
+
+        header.appendChild(
+            makeElement(
+                'h2',
+                '',
+                `Blood Request #${request.request_id}`
+            )
+        );
+
+        const status = request.request_status || 'Unknown';
+
+        header.appendChild(
+            makeElement(
+                'span',
+                `status ${getStatusClass(status)}`,
+                status
+            )
+        );
+
+        card.appendChild(header);
+
+        const details = makeElement('div', 'details-grid');
+
+        addDetail(
+            details,
+            'Requester',
+            request.requester_name || 'Not available'
+        );
+
+        addDetail(
+            details,
+            'Blood Group',
+            request.required_blood_group || '-'
+        );
+
+        addDetail(
+            details,
+            'Units Required',
+            request.units_required ?? '-'
+        );
+
+        addDetail(
+            details,
+            'Hospital',
+            request.hospital_name || 'Your hospital'
+        );
+
+        addDetail(
+            details,
+            'Required Date',
+            formatDate(request.required_date)
+        );
+
+        addDetail(
+            details,
+            'Emergency Level',
+            request.emergency_level || 'Normal'
+        );
+
+        card.appendChild(details);
+
+        card.appendChild(renderDonors(request));
+
+        card.appendChild(renderProgressControls(request));
+
+        return card;
+    }
+
+
+    // ========================================
+    // LOAD HOSPITAL REQUESTS
+    // ========================================
+
+    let isLoading = false;
+
+    async function loadRequests() {
+
+        if (!checkAuthentication()) return;
+        if (isLoading) return;
+
+        isLoading = true;
+
+        const refreshBtn = document.getElementById('refreshBtn');
+        if (refreshBtn) refreshBtn.disabled = true;
+
+        const token = localStorage.getItem('token');
+
+        const loading =
+            document.getElementById('loadingMessage');
+
+        const container =
+            document.getElementById('requestsContainer');
+
+        const empty =
+            document.getElementById('emptyMessage');
+
+        loading.style.display = 'block';
+        loading.className = 'loading';
+        loading.textContent = 'Loading blood requests...';
+
+        container.replaceChildren();
+
+        empty.style.display = 'none';
+
+        try {
+
+            const response = await fetch(
+                '/api/hospitals/requests',
+                {
+                    method: 'GET',
+
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                }
+            );
+
+            const data = await response.json();
+
+            if (response.status === 401) {
+
+                localStorage.removeItem('user');
+                localStorage.removeItem('token');
+
+                alert('Session expired. Please log in again.');
+
+                window.location.href = 'login.html';
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error(
+                    data.message || 'Unable to load requests.'
+                );
+            }
+
+            const requests = data.requests || [];
+
+            updateSummary(data, requests);
+
+            loading.style.display = 'none';
+
+            if (requests.length === 0) {
+
+                empty.style.display = 'block';
+                return;
+            }
+
+            requests.forEach(request => {
+                container.appendChild(renderRequest(request));
+            });
+
+        } catch (error) {
+
+            console.error('Request loading error:', error);
+
+            loading.textContent = error.message;
+            loading.className = 'error';
+            loading.style.display = 'block';
+
+        } finally {
+
+            isLoading = false;
+            if (refreshBtn) refreshBtn.disabled = false;
+        }
+    }
+
+
+    // ========================================
+    // PAGE INITIALIZATION
+    // ========================================
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const refreshBtn = document.getElementById('refreshBtn');
+        if (refreshBtn) {
+            refreshBtn.addEventListener('click', loadRequests);
+        }
+
+        loadRequests();
+    });
+
+</script>
+
+</body>
+</html>

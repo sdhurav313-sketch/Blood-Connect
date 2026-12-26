@@ -1,0 +1,357 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Blood Connect | Hospital Map</title>
+
+    <!-- Leaflet CSS -->
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    >
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #222;
+        }
+
+        header {
+            background: #b71c1c;
+            color: white;
+            padding: 20px 24px;
+        }
+
+        header h1 {
+            margin: 0 0 6px;
+            font-size: 26px;
+        }
+
+        header p {
+            margin: 0;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 24px auto;
+            padding: 0 16px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 16px;
+            color: #b71c1c;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .map-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px #00000012;
+        }
+
+        .map-card h2 {
+            margin-top: 0;
+        }
+
+        .instructions {
+            color: #555;
+            line-height: 1.6;
+        }
+
+        #map {
+            height: 500px;
+            width: 100%;
+            margin-top: 16px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            z-index: 1;
+        }
+
+        .location-panel {
+            margin-top: 20px;
+            padding: 18px;
+            background: #f8f8f8;
+            border-radius: 8px;
+            border-left: 4px solid #b71c1c;
+        }
+
+        .location-panel h3 {
+            margin-top: 0;
+        }
+
+        .coordinate {
+            margin: 10px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        button {
+            border: none;
+            border-radius: 6px;
+            padding: 11px 16px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .primary-button {
+            background: #b71c1c;
+            color: white;
+        }
+
+        .secondary-button {
+            background: #e0e0e0;
+            color: #222;
+        }
+
+        button:hover {
+            opacity: 0.88;
+        }
+
+        #status {
+            margin-top: 14px;
+            color: #444;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 16px;
+            }
+
+            main {
+                margin: 16px auto;
+                padding: 0 10px;
+            }
+
+            .map-card {
+                padding: 14px;
+            }
+
+            #map {
+                height: 400px;
+            }
+
+            .button-group button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Blood Connect</h1>
+    <p>Location-based blood donor coordination</p>
+</header>
+
+<main>
+    <a class="back-link" href="../index.html">
+        &larr; Back to Home
+    </a>
+
+    <section class="map-card">
+        <h2>Hospital Location Selector</h2>
+
+        <p class="instructions">
+            Click anywhere on the map to select the hospital location.
+            You can click another place to move the marker.
+            The selected coordinates will appear below the map.
+        </p>
+
+        <div id="map"></div>
+
+        <section class="location-panel">
+            <h3>Selected Location</h3>
+
+            <p class="coordinate">
+                <strong>Latitude:</strong>
+                <span id="latitude">Not selected</span>
+            </p>
+
+            <p class="coordinate">
+                <strong>Longitude:</strong>
+                <span id="longitude">Not selected</span>
+            </p>
+
+            <div class="button-group">
+                <button
+                    type="button"
+                    id="copyButton"
+                    class="primary-button"
+                >
+                    Copy Coordinates
+                </button>
+
+                <button
+                    type="button"
+                    id="resetButton"
+                    class="secondary-button"
+                >
+                    Reset Location
+                </button>
+            </div>
+
+            <p id="status" role="status" aria-live="polite">
+                Loading map...
+            </p>
+        </section>
+    </section>
+</main>
+
+<!-- Leaflet JavaScript -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    const latitudeElement = document.getElementById("latitude");
+    const longitudeElement = document.getElementById("longitude");
+    const statusElement = document.getElementById("status");
+    const copyButton = document.getElementById("copyButton");
+    const resetButton = document.getElementById("resetButton");
+
+    let selectedLatitude = null;
+    let selectedLongitude = null;
+    let hospitalMarker = null;
+
+    // Starting view for demonstration only.
+    // This is not a verified donor or hospital location.
+    const initialLatitude = 33.7702;
+    const initialLongitude = 74.0925;
+
+    if (typeof L === "undefined") {
+        statusElement.textContent =
+            "The map library could not load. Check your internet connection and refresh.";
+    } else {
+        // Initialize map
+        const map = L.map("map").setView(
+            [initialLatitude, initialLongitude],
+            12
+        );
+
+        // Load OpenStreetMap tiles
+        L.tileLayer(
+            "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+            {
+                maxZoom: 19,
+                attribution:
+                    '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }
+        ).addTo(map);
+
+        // Update selected location
+        function selectLocation(latitude, longitude) {
+            selectedLatitude = latitude;
+            selectedLongitude = longitude;
+
+            latitudeElement.textContent = latitude.toFixed(6);
+            longitudeElement.textContent = longitude.toFixed(6);
+
+            const position = [latitude, longitude];
+
+            if (hospitalMarker) {
+                hospitalMarker.setLatLng(position);
+            } else {
+                hospitalMarker = L.marker(position, {
+                    draggable: true
+                }).addTo(map);
+
+                // Update coordinates when marker is dragged
+                hospitalMarker.on("dragend", function () {
+                    const position = hospitalMarker.getLatLng();
+
+                    selectLocation(
+                        position.lat,
+                        position.lng
+                    );
+                });
+            }
+
+            hospitalMarker
+                .bindPopup(
+                    "<strong>Selected Hospital Location</strong><br>" +
+                    "Latitude: " + latitude.toFixed(6) + "<br>" +
+                    "Longitude: " + longitude.toFixed(6)
+                )
+                .openPopup();
+
+            statusElement.textContent =
+                "Location selected. Coordinates are ready to copy.";
+        }
+
+        // Clicking the map selects a location
+        map.on("click", function (event) {
+            selectLocation(
+                event.latlng.lat,
+                event.latlng.lng
+            );
+        });
+
+        // Copy coordinates
+        copyButton.addEventListener("click", async function () {
+            if (
+                selectedLatitude === null ||
+                selectedLongitude === null
+            ) {
+                statusElement.textContent =
+                    "Please select a location on the map first.";
+                return;
+            }
+
+            const coordinates =
+                selectedLatitude.toFixed(6) + ", " +
+                selectedLongitude.toFixed(6);
+
+            try {
+                await navigator.clipboard.writeText(coordinates);
+
+                statusElement.textContent =
+                    "Coordinates copied: " + coordinates;
+            } catch (error) {
+                statusElement.textContent =
+                    "Clipboard access failed. Copy these coordinates manually: " +
+                    coordinates;
+            }
+        });
+
+        // Reset selection
+        resetButton.addEventListener("click", function () {
+            if (hospitalMarker) {
+                map.removeLayer(hospitalMarker);
+                hospitalMarker = null;
+            }
+
+            selectedLatitude = null;
+            selectedLongitude = null;
+
+            latitudeElement.textContent = "Not selected";
+            longitudeElement.textContent = "Not selected";
+
+            statusElement.textContent =
+                "Location reset. Click the map to select a new location.";
+        });
+
+        statusElement.textContent =
+            "Map loaded. Click the map to select a hospital location.";
+    }
+</script>
+
+</body>
+</html>

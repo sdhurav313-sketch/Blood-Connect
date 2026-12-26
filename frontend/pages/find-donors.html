@@ -1,0 +1,514 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Blood Donors | Blood Connect</title>
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f7fa;
+            color: #222;
+        }
+
+        header {
+            background: #c91d25;
+            color: white;
+            padding: 18px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 { margin: 0; font-size: 24px; }
+        header a { color: white; text-decoration: none; font-weight: bold; }
+
+        main {
+            width: 90%;
+            max-width: 1250px;
+            margin: 28px auto;
+        }
+
+        .panel {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            box-shadow: 0 3px 15px rgba(0,0,0,.07);
+        }
+
+        h2 { margin-top: 0; }
+        .description { color: #555; line-height: 1.5; }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        label { font-weight: bold; font-size: 14px; }
+
+        input, select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccd2d8;
+            border-radius: 6px;
+            background: white;
+            font-size: 15px;
+        }
+
+        button {
+            padding: 11px 16px;
+            border: 0;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:disabled { opacity: .6; cursor: wait; }
+
+        .primary-btn, .map-btn {
+            background: #c91d25;
+            color: white;
+        }
+
+        .secondary-btn {
+            background: #e9edf2;
+            color: #222;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 18px;
+        }
+
+        .status { margin-top: 12px; font-size: 14px; line-height: 1.5; }
+
+        .legend {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin: 12px 0;
+            font-size: 13px;
+        }
+
+        .legend-item { display: flex; align-items: center; gap: 7px; }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            display: inline-block;
+            border-radius: 50%;
+        }
+
+        .donor-dot { background: #e3262e; }
+        .search-dot { background: #2878e3; }
+
+        #donorMap {
+            width: 100%;
+            height: 420px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            z-index: 1;
+        }
+
+        #donorResults {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .donor-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-left: 4px solid #c91d25;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.05);
+        }
+
+        .donor-card h3 { color: #c91d25; margin: 8px 0 12px; }
+        .donor-card p { margin: 8px 0; line-height: 1.45; overflow-wrap: anywhere; }
+        .priority-label { color: #00804a; font-weight: bold; font-size: 14px; }
+
+        .empty-message {
+            padding: 18px;
+            border-radius: 8px;
+            background: #f0f2f5;
+            color: #444;
+        }
+
+        .donor-map-icon, .search-map-icon {
+            background: transparent;
+            border: none;
+        }
+
+        .donor-map-pin, .search-map-pin {
+            width: 16px;
+            height: 16px;
+            border: 2px solid white;
+            border-radius: 50%;
+            box-shadow: 0 1px 5px rgba(0,0,0,.5);
+        }
+
+        .donor-map-pin { background: #e3262e; }
+        .search-map-pin { background: #2878e3; }
+
+        @media (max-width: 650px) {
+            main { width: 94%; margin: 16px auto; }
+            .panel { padding: 16px; }
+            .form-grid { grid-template-columns: 1fr; }
+            #donorMap { height: 330px; }
+            header { padding: 16px 4%; }
+        }
+    </style>
+</head>
+
+<body>
+<header>
+    <h1>Blood Connect</h1>
+    <a href="../index.html">Home</a>
+</header>
+
+<main>
+    <section class="panel">
+        <h2>Find Blood Donors</h2>
+        <p class="description">
+            Search for matching donors by blood group, location,
+            availability, and maximum distance.
+        </p>
+
+        <form id="findDonorsForm">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="blood_group">Required Blood Group *</label>
+                    <select id="blood_group" name="blood_group" required>
+                        <option value="">Select blood group</option>
+                        <option value="A+">A+</option>
+                        <option value="A-">A-</option>
+                        <option value="B+">B+</option>
+                        <option value="B-">B-</option>
+                        <option value="AB+">AB+</option>
+                        <option value="AB-">AB-</option>
+                        <option value="O+">O+</option>
+                        <option value="O-">O-</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="availability">Availability</label>
+                    <select id="availability" name="availability">
+                        <option value="">Any availability</option>
+                        <option value="Available">Available</option>
+                        <option value="Temporarily Unavailable">Temporarily Unavailable</option>
+                        <option value="Not Accepting Requests">Not Accepting Requests</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="state">State</label>
+                    <input id="state" name="state" type="text"
+                           placeholder="e.g. Jammu and Kashmir">
+                </div>
+
+                <div class="form-group">
+                    <label for="city">City / District</label>
+                    <input id="city" name="city" type="text"
+                           placeholder="e.g. Poonch">
+                </div>
+
+                <div class="form-group">
+                    <label for="radius">Maximum Distance</label>
+                    <select id="radius" name="radius">
+                        <option value="10">Within 10 km</option>
+                        <option value="25">Within 25 km</option>
+                        <option value="50">Within 50 km</option>
+                        <option value="100">Within 100 km</option>
+                        <option value="all" selected>Any distance</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" id="useCurrentLocation" class="secondary-btn">
+                    Use My Current Location
+                </button>
+                <button type="button" id="clearSearchLocation" class="secondary-btn">
+                    Clear Location
+                </button>
+                <button type="submit" id="searchDonorsButton" class="primary-btn">
+                    Search Donors
+                </button>
+            </div>
+
+            <p id="locationStatus" class="status" aria-live="polite">
+                Use your current location to calculate distances and apply the radius filter.
+            </p>
+
+            <!-- IDs below must match dashboard.js -->
+            <p id="searchMessage" class="status" aria-live="polite"></p>
+        </form>
+    </section>
+
+    <section class="panel">
+        <h2>Donor Map</h2>
+        <p id="mapStatus" class="description">
+            Donor locations will appear here after searching.
+        </p>
+
+        <div class="legend">
+            <div class="legend-item">
+                <span class="legend-dot donor-dot"></span>
+                Donor location
+            </div>
+            <div class="legend-item">
+                <span class="legend-dot search-dot"></span>
+                Your search location
+            </div>
+        </div>
+
+        <div id="donorMap"></div>
+    </section>
+
+    <section>
+        <h2>Search Results</h2>
+        <p id="resultCount" class="description">
+            Search for donors to see matching results.
+        </p>
+        <div id="donorResults">
+            <div class="empty-message">No search performed yet.</div>
+        </div>
+    </section>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="../js/dashboard.js"></script>
+
+<script>
+(() => {
+    const form = document.getElementById('findDonorsForm');
+    const locationStatus = document.getElementById('locationStatus');
+    const searchMessage = document.getElementById('searchMessage');
+    const radiusSelect = document.getElementById('radius');
+
+    if (!form || typeof L === 'undefined') {
+        console.error('Find Donors form or Leaflet failed to load.');
+        return;
+    }
+
+    const map = L.map('donorMap').setView([20.5937, 78.9629], 5);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    const donorLayer = L.layerGroup().addTo(map);
+    const donorMarkers = new Map();
+    let searchMarker = null;
+
+    const donorIcon = L.divIcon({
+        className: 'donor-map-icon',
+        html: '<div class="donor-map-pin"></div>',
+        iconSize: [16, 16],
+        iconAnchor: [8, 8]
+    });
+
+    const searchIcon = L.divIcon({
+        className: 'search-map-icon',
+        html: '<div class="search-map-pin"></div>',
+        iconSize: [16, 16],
+        iconAnchor: [8, 8]
+    });
+
+    function escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, char => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        })[char]);
+    }
+
+    function validCoordinates(lat, lng) {
+        return lat !== null && lat !== undefined && lat !== '' &&
+            lng !== null && lng !== undefined && lng !== '' &&
+            Number.isFinite(Number(lat)) &&
+            Number.isFinite(Number(lng)) &&
+            Number(lat) >= -90 && Number(lat) <= 90 &&
+            Number(lng) >= -180 && Number(lng) <= 180;
+    }
+
+    window.displayBloodConnectDonorsOnMap = function(donors) {
+        donorLayer.clearLayers();
+        donorMarkers.clear();
+
+        const bounds = [];
+        let mappedCount = 0;
+
+        (Array.isArray(donors) ? donors : []).forEach(donor => {
+            if (!validCoordinates(donor.latitude, donor.longitude)) return;
+
+            const point = [Number(donor.latitude), Number(donor.longitude)];
+
+            const marker = L.marker(point, { icon: donorIcon }).addTo(donorLayer);
+
+            const distance = Number(donor.distance_km);
+            const distanceText = donor.distance_km !== null &&
+                donor.distance_km !== undefined &&
+                donor.distance_km !== '' &&
+                Number.isFinite(distance)
+                ? `Distance: ${distance.toFixed(2)} km`
+                : 'Distance: Not available';
+
+            marker.bindPopup(
+                `<strong style="color:#c91d25">${escapeHtml(donor.blood_group || 'Donor')}</strong><br>` +
+                `Availability: ${escapeHtml(donor.availability || 'Unknown')}<br>` +
+                `${distanceText}`
+            );
+
+            const key = String(donor.donor_id ?? donor.user_id ?? '');
+            if (key) donorMarkers.set(key, marker);
+
+            bounds.push(point);
+            mappedCount++;
+        });
+
+        const location = window.bloodConnectSearchLocation;
+
+        if (location && validCoordinates(location.latitude, location.longitude)) {
+            const point = [Number(location.latitude), Number(location.longitude)];
+
+            if (searchMarker) map.removeLayer(searchMarker);
+
+            searchMarker = L.marker(point, { icon: searchIcon }).addTo(map);
+            searchMarker.bindPopup('<strong>Your search location</strong>');
+            bounds.push(point);
+        } else if (searchMarker) {
+            map.removeLayer(searchMarker);
+            searchMarker = null;
+        }
+
+        if (bounds.length > 1) {
+            map.fitBounds(bounds, { padding: [35, 35], maxZoom: 15 });
+        } else if (bounds.length === 1) {
+            map.setView(bounds[0], 14);
+        }
+
+        document.getElementById('mapStatus').textContent =
+            `Displaying ${mappedCount} donor location(s) on the map.`;
+    };
+
+    window.focusBloodConnectDonor = function(donor) {
+        const key = String(donor.donor_id ?? donor.user_id ?? '');
+        const marker = donorMarkers.get(key);
+
+        document.getElementById('donorMap').scrollIntoView({
+            behavior: 'smooth',
+            block: 'center'
+        });
+
+        if (marker) {
+            map.setView(marker.getLatLng(), 15);
+            marker.openPopup();
+        } else {
+            document.getElementById('mapStatus').textContent =
+                'This donor does not have saved map coordinates.';
+        }
+    };
+
+    document.getElementById('useCurrentLocation').addEventListener('click', () => {
+        if (!navigator.geolocation) {
+            locationStatus.textContent = 'Your browser does not support location services.';
+            return;
+        }
+
+        locationStatus.textContent = 'Getting your current location...';
+
+        navigator.geolocation.getCurrentPosition(
+            position => {
+                const latitude = position.coords.latitude;
+                const longitude = position.coords.longitude;
+
+                window.bloodConnectSearchLocation = { latitude, longitude };
+
+                locationStatus.textContent =
+                    `Search location set: ${latitude.toFixed(5)}, ${longitude.toFixed(5)}.`;
+
+                if (searchMarker) map.removeLayer(searchMarker);
+
+                searchMarker = L.marker([latitude, longitude], { icon: searchIcon })
+                    .addTo(map)
+                    .bindPopup('<strong>Your search location</strong>');
+
+                map.setView([latitude, longitude], 13);
+                searchMarker.openPopup();
+
+                searchMessage.textContent =
+                    'Location set. Click Search Donors to refresh results.';
+            },
+            error => {
+                const messages = {
+                    1: 'Location permission denied. Allow location access in your browser.',
+                    2: 'Your current location could not be determined.',
+                    3: 'Location request timed out. Please try again.'
+                };
+
+                locationStatus.textContent =
+                    messages[error.code] || 'Unable to get your current location.';
+            },
+            { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
+        );
+    });
+
+    document.getElementById('clearSearchLocation').addEventListener('click', () => {
+        window.bloodConnectSearchLocation = null;
+
+        if (searchMarker) {
+            map.removeLayer(searchMarker);
+            searchMarker = null;
+        }
+
+        locationStatus.textContent =
+            'Search location cleared. Use Any distance or set a location for a radius filter.';
+        searchMessage.textContent = '';
+    });
+
+    /*
+     * Capture-phase validation runs before dashboard.js's submit handler.
+     * Do not add a second handler that injects View on Map buttons.
+     */
+    form.addEventListener('submit', event => {
+        if (radiusSelect.value !== 'all' &&
+            !window.bloodConnectSearchLocation) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+
+            searchMessage.textContent =
+                'Please click Use My Current Location before applying a limited distance.';
+        }
+    }, true);
+
+    setTimeout(() => map.invalidateSize(), 100);
+    window.addEventListener('resize', () => map.invalidateSize());
+})();
+</script>
+</body>
+</html>
