@@ -1,7 +1,7 @@
 const mysql = require('mysql2');
 require('dotenv').config();
 
-const isProduction = process.env.NODE_ENV === 'production';
+const useSsl = process.env.MYSQL_SSL === 'true';
 
 const db = mysql.createPool({
     host: process.env.MYSQLHOST || process.env.DB_HOST || '127.0.0.1',
@@ -12,7 +12,7 @@ const db = mysql.createPool({
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0,
-    ssl: isProduction ? { rejectUnauthorized: false } : undefined,
+    ...(useSsl ? { ssl: { rejectUnauthorized: false } } : {}),
 });
 
 db.getConnection((err, connection) => {
